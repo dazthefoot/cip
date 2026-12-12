@@ -1538,7 +1538,7 @@
 <script>
 window.__startApp = function(){
 (() => {
-  const APP_VERSION = 'v55';
+  const APP_VERSION = 'v56';
   const state = {
     route: 'customers',
     customerTab: 'activities',
@@ -2468,6 +2468,7 @@ window.__startApp = function(){
           <div class="kv"><div class="k">Stored now</div><div class="v">${nActs} activit${nActs===1?'y':'ies'} · ${nActions} action${nActions===1?'':'s'}</div></div>
           <div class="kv"><div class="k">Last backup</div><div class="v">${esc(last)}</div></div>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" data-backup-export>${icon('download')} Export backup</button><button class="btn" data-backup-import>${icon('upload')} Import backup</button><input type="file" accept=".json,application/json" data-backup-file style="display:none"></div>
+          ${state.importSummary?`<div class="notice" style="margin-top:12px">✓ ${esc(state.importSummary)}</div>`:''}
           <p class="settings-hint" style="margin-top:10px">Importing merges the backup into what is already here. Records with the same ID are taken from the backup, and nothing else is deleted.</p>
         </div></div>`;
     } else if(tab==='rates'){
@@ -3918,7 +3919,14 @@ function renderCreatorActionSetup(){
         let b=parsed;
         if(parsed&&parsed.encrypted){ b=await window.__sec.unwrapBackup(parsed); if(!b){ toast('Could not open that backup: wrong password.'); el.value=''; return; } }
         try{
-          const data=b&&b.data; if(!data||typeof data!=='object') throw new Error('not a CIP backup');
+          let data=b&&b.data;
+          if(!data && b && typeof b==='object' && Object.keys(b).some(k=>k.indexOf('cip.')===0)) data=b; // raw dump from an older version
+          if(!data||typeof data!=='object') throw new Error('not a CIP backup');
+          data=Object.assign({},data); Object.keys(data).forEach(k=>{ if(data[k]!=null && typeof data[k]==='object') data[k]=JSON.stringify(data[k]); });
+          if(!data['cip.personal.records.v1'] && data['cip.prototype.records.v15']){
+            const old=JSON.parse(data['cip.prototype.records.v15']); const DEMO=['AMCOR','HUHT','COVERIS','WADD','PRADA','SIG','MONDI','DS','UPM','ALBEA'];
+            old.customers=(old.customers||[]).filter(c=>!DEMO.includes(c.id)); data['cip.personal.records.v1']=JSON.stringify(old);
+          }
           // records: merge customers by id, activities by id (backup wins on clashes)
           const inRec=data['cip.personal.records.v1']?JSON.parse(data['cip.personal.records.v1']):null;
           let added=0, addedC=0;
@@ -3933,11 +3941,16 @@ function renderCreatorActionSetup(){
             db.customers.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base',numeric:true}));
             state.files=Object.assign({},state.files||{},inRec.files||{});
           }
-          if(data['cip.tasks.v2']){ const cur=loadTasks(); Object.assign(cur, JSON.parse(data['cip.tasks.v2'])); state.taskData=cur; saveTasks(); }
+          let tasksIn=0;
+          if(data['cip.tasks.v2']){ const inT=JSON.parse(data['cip.tasks.v2'])||{}; const ids=new Set(); db.customers.forEach(c=>(c._activities||[]).forEach(a=>(a._actions||[]).forEach(ac=>ids.add(ac.id))));
+            const cur=loadTasks(); Object.keys(inT).forEach(k=>{ if(ids.has(k)&&Array.isArray(inT[k])){ cur[k]=inT[k]; tasksIn+=inT[k].length; const ac=findActionById(k); if(ac&&!(ac._tasks||[]).length) ac._tasks=inT[k]; } }); state.taskData=cur; saveTasks(); }
           ['cip.theme','cip.rates','cip.layout.v1'].forEach(k=>{ if(data[k]!=null) __store.setItem(k,data[k]); });
           persistRecordModel(); el.value='';
-          toast('Backup imported: '+addedC+' customer'+(addedC===1?'':'s')+' and '+added+' activit'+(added===1?'y':'ies')+' added.');
-          setTimeout(()=>window.__sec.flush().then(()=>location.reload()),700);
+          const actionsIn=(inRec&&inRec.customers||[]).reduce((n,c)=>n+(c._activities||[]).reduce((m,a)=>m+(a._actions||[]).length,0),0);
+          const tasksInRec=(inRec&&inRec.customers||[]).reduce((n,c)=>n+(c._activities||[]).reduce((m,a)=>m+(a._actions||[]).reduce((q,ac)=>q+(ac._tasks||[]).length,0),0),0);
+          state.importSummary='Imported '+todayStr()+': '+addedC+' new customer'+(addedC===1?'':'s')+', '+added+' new activit'+(added===1?'y':'ies')+', '+actionsIn+' action'+(actionsIn===1?'':'s')+' and '+Math.max(tasksIn,tasksInRec)+' task'+(Math.max(tasksIn,tasksInRec)===1?'':'s')+' read from the file.';
+          toast('Backup imported.');
+          state.settingsTab='backup'; render();
         }catch(e){ toast('That file is not a CIP backup.'); el.value=''; }
       };
       r.readAsText(file);

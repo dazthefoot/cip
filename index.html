@@ -1410,6 +1410,7 @@
   .lock-card button.lock-go:disabled{opacity:.6}
   .lock-msg{min-height:18px;font-size:12.5px;color:#b42318;margin-top:10px}.lock-note{font-size:12px;color:#667085;margin-top:12px;line-height:1.45}
   @media (max-width:600px){.toolbar.spread{flex-wrap:wrap;gap:8px}.toolbar-right{flex-wrap:wrap;width:100%;gap:8px}.toolbar-right [data-new-customer-name]{flex:1;width:auto!important}}
+  .sync-ind{cursor:pointer}
   .lock-link{background:none;border:0;color:#667085;font-size:12px;text-decoration:underline;cursor:pointer;margin-top:14px;padding:0}
 </style>
 </head>
@@ -1443,15 +1444,15 @@
   /* synchronous storage the app uses instead of localStorage; only ever held in memory while unlocked */
   window.__store={
     getItem:function(k){ return mem.has(k)?mem.get(k):null; },
-    setItem:function(k,v){ mem.set(k,String(v)); scheduleSave(); },
-    removeItem:function(k){ mem.delete(k); scheduleSave(); },
+    setItem:function(k,v){ v=String(v); if(mem.get(k)===v) return; mem.set(k,v); scheduleSave(); if(sync) sync.touch(); },
+    removeItem:function(k){ if(!mem.has(k)) return; mem.delete(k); scheduleSave(); if(sync) sync.touch(); },
     key:function(i){ return Array.from(mem.keys())[i]||null; },
     get length(){ return mem.size; }
   };
 
   function autoLockMins(){ var m=Number(localStorage.getItem(AUTOLOCK)); return m>0?m:15; }
   var lastActive=Date.now();
-  function lock(){ flush().then(function(){ key=null; password=null; mem.clear(); location.reload(); }); }
+  function lock(){ var s=sync&&sync.status().on? Promise.race([sync.now(), new Promise(function(r){ setTimeout(r,4000); })]) : Promise.resolve(); s.catch(function(){}).then(flush).then(function(){ key=null; password=null; mem.clear(); location.reload(); }); }
   function startIdleWatch(){
     ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(function(e){ window.addEventListener(e,function(){ lastActive=Date.now(); },{passive:true,capture:true}); });
     setInterval(function(){ if(key && Date.now()-lastActive>autoLockMins()*60000) lock(); }, 20000);
@@ -1469,7 +1470,7 @@
     setAutoLock:function(m){ localStorage.setItem(AUTOLOCK,String(m)); lastActive=Date.now(); },
     changePassword:async function(oldPw,newPw){
       try{ var v=JSON.parse(localStorage.getItem(VAULT)); var k=await derive(oldPw, unb64(v.salt), v.iter); await open(k, v.iv, v.ct); }catch(e){ return false; }
-      salt=rnd(16); key=await derive(newPw, salt); password=newPw; await flush(); return true;
+      salt=rnd(16); key=await derive(newPw, salt); password=newPw; await flush(); if(sync) await sync.onPasswordChanged(oldPw); return true;
     },
     wrapBackup:async function(obj){
       var sl=rnd(16), k=await derive(password, sl), box=await seal(k, obj);
@@ -1483,10 +1484,239 @@
     }
   };
 
+  /* ---------- automatic sync across devices (Supabase) ----------
+     Everything is encrypted on this device with the CIP password before it is sent, so the
+     cloud only ever holds ciphertext. Changes made on two devices are merged record by record. */
+  var SYNC_CONF='cipsync.conf';
+  var sync=(function(){
+    var conf=null; try{ conf=JSON.parse(localStorage.getItem(SYNC_CONF)||'null'); }catch(e){ conf=null; }
+    var st={state:(conf&&conf.refresh)?'idle':'off', msg:'', needChoice:false, needPassword:false, choice:null};
+    var cloudKey=null, cloudSalt=null, oldPassword=null, pendingBlob=null, forceRekey=false;
+    var baseCache=null, running=null, again=false, timer=null, poller=null, changes=0, listeners=[], started=false;
+
+    function saveConf(){ if(conf) localStorage.setItem(SYNC_CONF, JSON.stringify(conf)); else localStorage.removeItem(SYNC_CONF); }
+    function set(s,msg){ st.state=s; st.msg=msg||''; listeners.forEach(function(f){ try{ f(); }catch(e){} }); }
+    function deviceName(){ var u=navigator.userAgent||''; return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows PC':'Browser'; }
+
+    /* last synced copy ("base"), encrypted with the device key, kept in IndexedDB */
+    function idb(){ return new Promise(function(res,rej){ var r=indexedDB.open('cip-sync',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv'); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+    async function idbGet(k){ var d=await idb(); return new Promise(function(res,rej){ var q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ rej(q.error); }; }); }
+    async function idbSet(k,v){ var d=await idb(); return new Promise(function(res,rej){ var t=d.transaction('kv','readwrite'); if(v===undefined) t.objectStore('kv').delete(k); else t.objectStore('kv').put(v,k); t.oncomplete=function(){ res(); }; t.onerror=function(){ rej(t.error); }; }); }
+    async function getBase(){
+      if(baseCache) return baseCache;
+      try{ var b=await idbGet('base'); if(!b||!key) return null; baseCache={rev:b.rev, user:b.user, data:await open(key,b.iv,b.ct)}; return baseCache; }catch(e){ return null; }
+    }
+    async function saveBase(rev,data){ baseCache={rev:rev, user:conf.user, data:data}; try{ var box=await seal(key,data); await idbSet('base',{rev:rev, user:conf.user, iv:box.iv, ct:box.ct}); }catch(e){} }
+
+    /* Supabase REST */
+    async function api(path,opts,retried){
+      opts=opts||{};
+      var h={'apikey':conf.anon, 'Content-Type':'application/json'};
+      if(opts.prefer) h['Prefer']=opts.prefer;
+      if(opts.auth!==false) h['Authorization']='Bearer '+(await token());
+      var r=await fetch(conf.url+path,{method:opts.method||'GET', headers:h, body:opts.body?JSON.stringify(opts.body):undefined, cache:'no-store'});
+      var txt=await r.text(), j=null; try{ j=txt?JSON.parse(txt):null; }catch(e){}
+      if(r.status===401 && opts.auth!==false && !retried){ conf.exp=0; return api(path,opts,true); }
+      if(!r.ok){ var err=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status)); err.status=r.status; err.code=j&&(j.code||j.error_code); throw err; }
+      return j;
+    }
+    function applySession(j){ conf.access=j.access_token; conf.refresh=j.refresh_token; conf.exp=Date.now()+(j.expires_in||3600)*1000; if(j.user){ conf.user=j.user.id; conf.email=j.user.email; } saveConf(); }
+    async function token(){
+      if(conf.access && conf.exp>Date.now()+60000) return conf.access;
+      try{ applySession(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST', auth:false, body:{refresh_token:conf.refresh}})); }
+      catch(e){ if(e.status===400||e.status===401||e.status===403){ var se=new Error('signedout'); se.signedOut=true; throw se; } throw e; }
+      return conf.access;
+    }
+
+    /* encryption of the cloud copy (same password, its own salt) */
+    async function keyFor(blob){
+      if(cloudKey && cloudSalt===blob.salt) return cloudKey;
+      var pws=[password]; if(oldPassword && oldPassword!==password) pws.push(oldPassword);
+      for(var i=0;i<pws.length;i++){ try{ var k=await derive(pws[i], unb64(blob.salt), blob.iter); await open(k, blob.iv, blob.ct); cloudKey=k; cloudSalt=blob.salt; return k; }catch(e){} }
+      return null;
+    }
+    async function decryptBlob(text){ var blob=JSON.parse(text); var k=await keyFor(blob); if(!k) return null; return open(k, blob.iv, blob.ct); }
+    async function encryptMap(data){
+      if(!cloudKey || forceRekey){ var sl=rnd(16); cloudKey=await derive(password, sl); cloudSalt=b64(sl); }
+      var box=await seal(cloudKey, data);
+      return JSON.stringify({v:1, iter:ITER, salt:cloudSalt, iv:box.iv, ct:box.ct});
+    }
+
+    /* merging: record by record, using the last synced copy to tell edits from deletions */
+    function canon(v){ if(v===null||typeof v!=='object') return JSON.stringify(v); if(Array.isArray(v)) return '['+v.map(canon).join(',')+']'; return '{'+Object.keys(v).sort().filter(function(k){ return v[k]!==undefined; }).map(function(k){ return JSON.stringify(k)+':'+canon(v[k]); }).join(',')+'}'; }
+    function eq(a,b){ if(a===b) return true; if(a===undefined||b===undefined) return false; return canon(a)===canon(b); }
+    function isObj(v){ return v!==null && typeof v==='object' && !Array.isArray(v); }
+    function isIdArr(a){ if(!Array.isArray(a)) return false; var seen={}; for(var i=0;i<a.length;i++){ var x=a[i]; if(!isObj(x)||x.id==null||seen['_'+x.id]) return false; seen['_'+x.id]=1; } return true; }
+    function byId(a){ var m={}; a.forEach(function(x){ m['_'+x.id]=x; }); return m; }
+    function merge3(b,l,r,pr){
+      if(eq(l,r)) return l;
+      if(eq(l,b)) return r;
+      if(eq(r,b)) return l;
+      if(l===undefined) return r;
+      if(r===undefined) return l;
+      if(isIdArr(l) && isIdArr(r)){
+        var bm=isIdArr(b)?byId(b):{}, lm=byId(l), rm=byId(r), out=[], seen={};
+        (pr?r.concat(l):l.concat(r)).forEach(function(it){ var id='_'+it.id; if(seen[id]) return; seen[id]=1; var m=merge3(bm[id],lm[id],rm[id],pr); if(m!==undefined) out.push(m); });
+        return out;
+      }
+      if(isObj(l) && isObj(r)){
+        var bo=isObj(b)?b:{}, o={};
+        Object.keys(l).concat(Object.keys(r).filter(function(k){ return !(k in l); })).forEach(function(k){ var m=merge3(bo[k],l[k],r[k],pr); if(m!==undefined) o[k]=m; });
+        return o;
+      }
+      return pr?r:l;
+    }
+    function parse(s){ if(s===undefined) return undefined; try{ return {j:JSON.parse(s)}; }catch(e){ return {s:s}; } }
+    function mergeMaps(base, l, r, pr){
+      var out={}, keys=Object.keys(l).concat(Object.keys(r).filter(function(k){ return !(k in l); }));
+      keys.forEach(function(k){
+        var lv=l[k], rv=r[k], bv=base?base[k]:undefined, v;
+        if(lv===rv) v=lv; else if(base && lv===bv) v=rv; else if(base && rv===bv) v=lv;
+        else if(lv===undefined) v=rv; else if(rv===undefined) v=lv;
+        else {
+          var pb=parse(bv), pl=parse(lv), pr2=parse(rv);
+          if(pl.s!==undefined || pr2.s!==undefined) v=pr?rv:lv;
+          else { var m=merge3(pb&&pb.s===undefined?pb.j:undefined, pl.j, pr2.j, pr); v=m===undefined?undefined:JSON.stringify(m); }
+        }
+        if(v!==undefined) out[k]=v;
+      });
+      return out;
+    }
+    function sameMap(a,b){ var ka=Object.keys(a), kb=Object.keys(b); if(ka.length!==kb.length) return false; for(var i=0;i<ka.length;i++){ if(a[ka[i]]!==b[ka[i]]) return false; } return true; }
+
+    function uiBusy(force){ try{ return (window.__cipUiBusy && window.__cipUiBusy()) || (!force && Date.now()-lastActive<2500); }catch(e){ return false; } }
+    function applyLocal(data){
+      mem.clear(); Object.keys(data).forEach(function(k){ mem.set(k, data[k]); }); scheduleSave();
+      try{ if(window.__cipApplyRemote) window.__cipApplyRemote(); }catch(e){}
+    }
+
+    async function push(rev, data){
+      var blob=await encryptMap(data), body={rev:rev+1, blob:blob, device:deviceName(), updated_at:new Date().toISOString()};
+      if(!rev){
+        try{ await api('/rest/v1/cip_sync',{method:'POST', prefer:'return=minimal', body:body}); return true; }
+        catch(e){ if(e.status===409) return false; throw e; }
+      }
+      var rows=await api('/rest/v1/cip_sync?rev=eq.'+rev,{method:'PATCH', prefer:'return=representation', body:body});
+      return Array.isArray(rows) && rows.length>0;
+    }
+
+    async function cycle(force){
+      for(var attempt=0; attempt<5; attempt++){
+        var base=await getBase(); if(base && base.user!==conf.user) base=null;
+        var mark=changes, local=snapshot();
+        var head=await api('/rest/v1/cip_sync?select=rev');
+        var remoteRev=(head&&head.length)?Number(head[0].rev):0;
+        if(base && remoteRev===base.rev && !forceRekey){
+          if(sameMap(local, base.data)) return 'ok';
+          if(await push(remoteRev, local)){ await saveBase(remoteRev+1, local); return 'ok'; }
+          continue;
+        }
+        var remote=null;
+        if(remoteRev){
+          var rows=await api('/rest/v1/cip_sync?select=rev,blob');
+          if(!rows||!rows.length) continue;
+          remoteRev=Number(rows[0].rev);
+          remote=await decryptBlob(rows[0].blob);
+          if(remote===null){ pendingBlob=rows[0].blob; st.needPassword=true; return 'password'; }
+        }
+        if(!base && remote && !st.choice){ st.needChoice=true; return 'choice'; }
+        var merged=!remote ? local : st.choice==='cloud' ? remote : mergeMaps(base?base.data:null, local, remote, !base);
+        if(!sameMap(merged, local)){
+          if(uiBusy(force)) return 'busy';
+          if(changes!==mark) continue;
+          applyLocal(merged);
+          if(st.choice!=='cloud') setTimeout(function(){ try{ window.__cipToast && window.__cipToast('Updated with changes from your other device.'); }catch(e){} }, 50);
+        }
+        st.choice=null;
+        if(!remote || forceRekey || !sameMap(merged, remote)){
+          if(!(await push(remoteRev, merged))) continue;
+          forceRekey=false; await saveBase(remoteRev+1, merged);
+        } else await saveBase(remoteRev, merged);
+        return 'ok';
+      }
+      return 'retry';
+    }
+
+    function schedule(ms){ clearTimeout(timer); timer=setTimeout(function(){ run(); }, ms); }
+    function run(force){
+      if(running){ again=true; return running; }
+      if(!conf||!conf.refresh||!key||st.needChoice||st.needPassword){ return Promise.resolve(); }
+      if(!navigator.onLine){ set('offline','You are offline. Changes are saved here and will sync when you reconnect.'); return Promise.resolve(); }
+      set('syncing');
+      running=(async function(){
+        try{
+          var r=await cycle(force===true);
+          if(r==='ok'){ conf.lastSync=Date.now(); saveConf(); set('idle'); }
+          else if(r==='busy'){ set('idle'); schedule(4000); }
+          else if(r==='choice') set('choice','Your cloud already has CIP data.');
+          else if(r==='password') set('password','The cloud copy was saved with a different CIP password.');
+          else { set('error','Sync was interrupted. Trying again shortly.'); schedule(15000); }
+        }catch(e){
+          if(e.signedOut){ conf.refresh=null; conf.access=null; saveConf(); set('signedout','Please sign in to sync again.'); }
+          else if(!navigator.onLine || e instanceof TypeError){ set('offline','Could not reach the sync service. Changes are saved here and will sync later.'); schedule(30000); }
+          else if(e.code==='PGRST205'||e.code==='42P01'||e.status===404){ set('error','The sync table is missing in Supabase. Run the setup SQL (step 3) and try again.'); }
+          else { set('error','Sync problem: '+e.message); schedule(60000); }
+        }
+      })().finally(function(){ running=null; if(again){ again=false; schedule(500); } });
+      return running;
+    }
+
+    function start(){
+      if(started) return; started=true;
+      window.addEventListener('online', function(){ run(); });
+      window.addEventListener('offline', function(){ if(conf&&conf.refresh) set('offline','You are offline. Changes are saved here and will sync when you reconnect.'); });
+      document.addEventListener('visibilitychange', function(){ if(!key) return; if(document.visibilityState==='visible') run(); else if(timer){ clearTimeout(timer); run(); } });
+      poller=setInterval(function(){ if(key && document.visibilityState==='visible') run(); }, 45000);
+      run();
+    }
+
+    function normUrl(u){ u=String(u||'').trim().replace(/\/+$/,''); if(u && !/^https?:\/\//.test(u)) u='https://'+u; return u.replace(/\/(rest|auth)\/v1.*$/,''); }
+
+    return {
+      start:start,
+      now:function(){ return run(true); },
+      touch:function(){ changes++; if(conf&&conf.refresh) schedule(3000); },
+      onPasswordChanged:async function(oldPw){ oldPassword=oldPw; forceRekey=true; if(baseCache) await saveBase(baseCache.rev, baseCache.data); schedule(1000); },
+      forget:async function(){ conf=null; saveConf(); baseCache=null; try{ await idbSet('base', undefined); }catch(e){} },
+      onChange:function(f){ listeners.push(f); },
+      status:function(){ return {state:st.state, msg:st.msg, email:conf&&conf.email, url:conf&&conf.url, anon:conf&&conf.anon, last:conf&&conf.lastSync, on:!!(conf&&conf.refresh)}; },
+      connect:async function(url, anon, email, pw){
+        url=normUrl(url); anon=String(anon||'').trim(); email=String(email||'').trim();
+        if(!url||!anon||!email||!pw) return 'Fill in all four boxes.';
+        if(/^sb_secret_/.test(anon) || /service_role/.test((function(){ try{ return atob(anon.split('.')[1]||''); }catch(e){ return ''; } })())) return 'That is the secret key. Use the publishable (or anon) key instead.';
+        if(pw===password) return 'Use a different password for Supabase than your CIP password, so your CIP password never leaves this device.';
+        var prev=conf; conf={url:url, anon:anon};
+        try{ applySession(await api('/auth/v1/token?grant_type=password',{method:'POST', auth:false, body:{email:email, password:pw}})); }
+        catch(e){ conf=prev; return (e instanceof TypeError)?'Could not reach that Project URL. Check it and your connection.':(e.status===400?'Supabase did not accept that email and password.':'Sign-in failed: '+e.message); }
+        if(prev && prev.user && prev.user!==conf.user){ baseCache=null; try{ await idbSet('base', undefined); }catch(e){} }
+        st.needChoice=false; st.needPassword=false; st.choice=null;
+        set('idle'); start(); await run(true); return '';
+      },
+      disconnect:async function(){
+        if(conf && conf.access){ try{ await api('/auth/v1/logout',{method:'POST'}); }catch(e){} }
+        conf=null; saveConf(); baseCache=null; cloudKey=null; cloudSalt=null; st.needChoice=false; st.needPassword=false; st.choice=null;
+        try{ await idbSet('base', undefined); }catch(e){}
+        set('off');
+      },
+      choose:function(which){ st.choice=which; st.needChoice=false; return run(true); },
+      cloudPassword:async function(pw){
+        if(!pendingBlob) return 'Nothing to unlock.';
+        var blob=JSON.parse(pendingBlob), k;
+        try{ k=await derive(pw, unb64(blob.salt), blob.iter); await open(k, blob.iv, blob.ct); }catch(e){ return 'That is not the password used on your other device.'; }
+        // adopt the other device's password here too, so both devices use one password
+        salt=rnd(16); key=await derive(pw, salt); password=pw; await flush();
+        cloudKey=k; cloudSalt=blob.salt; pendingBlob=null; st.needPassword=false;
+        if(baseCache) await saveBase(baseCache.rev, baseCache.data);
+        await run(true); return '';
+      }
+    };
+  })();
+  window.__sync=sync;
+
   /* ---------- lock screen ---------- */
   function el(id){ return document.getElementById(id); }
   function card(inner){ return '<div class="lock-card"><div class="lock-brand"><div class="lock-mark">CIP</div><div><div class="lock-title">CIP</div><div class="lock-sub">Customer Intelligence Platform</div></div></div>'+inner+'</div>'; }
-  function showApp(){ el('lock-screen').classList.add('hidden'); el('lock-screen').innerHTML=''; el('app').style.display=''; lastActive=Date.now(); startIdleWatch(); window.__startApp(); }
+  function showApp(){ el('lock-screen').classList.add('hidden'); el('lock-screen').innerHTML=''; el('app').style.display=''; lastActive=Date.now(); startIdleWatch(); window.__startApp(); if(sync.status().on) sync.start(); }
   function busy(on, label){ var b=el('lock-go'); if(b){ b.disabled=on; b.textContent=label; } }
 
   function renderUnlock(){
@@ -1505,7 +1735,7 @@
     el('lock-forgot').addEventListener('click', function(){
       el('lock-screen').innerHTML=card('<div class="lock-note" style="margin-top:0;color:#344054"><strong>Your data cannot be recovered without the password.</strong> It is encrypted, and there is no reset link or master key.<br><br>If you have a backup file <em>and</em> remember the password it was made with, you can erase this device, set a new password, and import that backup.</div><label for="lock-erase">Type ERASE to delete all CIP data on this device</label><input id="lock-erase" type="text" autocomplete="off"><button id="lock-go" class="lock-go" type="button" style="background:#b42318">Erase and start again</button><button id="lock-back" class="lock-link" type="button">Back</button>');
       el('lock-back').addEventListener('click', renderUnlock);
-      el('lock-go').addEventListener('click', function(){ if(el('lock-erase').value.trim()!=='ERASE') return; localStorage.removeItem(VAULT); location.reload(); });
+      el('lock-go').addEventListener('click', function(){ if(el('lock-erase').value.trim()!=='ERASE') return; localStorage.removeItem(VAULT); sync.forget().then(function(){ location.reload(); }); });
     });
     setTimeout(function(){ var p=el('lock-pw'); if(p) p.focus(); },50);
   }
@@ -1519,7 +1749,7 @@
       busy(true,'Setting up…');
       salt=rnd(16); key=await derive(a, salt); password=a; mem=new Map();
       // move any older unencrypted CIP data into the vault, then remove the plain copies
-      var plain=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('cip.')===0 && k!==VAULT && k!==AUTOLOCK && k!=='cip.prototype.records.v15') plain.push(k); }
+      var plain=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('cip.')===0 && k.indexOf('cipsync')!==0 && k!==VAULT && k!==AUTOLOCK && k!=='cip.prototype.records.v15') plain.push(k); }
       plain.forEach(function(k){ mem.set(k, localStorage.getItem(k)); });
       await flush(); plain.forEach(function(k){ localStorage.removeItem(k); });
       showApp();
@@ -1538,7 +1768,7 @@
 <script>
 window.__startApp = function(){
 (() => {
-  const APP_VERSION = 'v56';
+  const APP_VERSION = 'v57';
   const state = {
     route: 'customers',
     customerTab: 'activities',
@@ -1976,6 +2206,7 @@ window.__startApp = function(){
         <span class="top-chip">Customers <strong>${db.customers.length}</strong></span>
         <span class="top-chip">Open Activities <strong>${allActivitiesFlat().filter(a=>!TERMINAL_STATUSES.includes(a.status)).length}</strong></span>
         <span class="top-chip">Overdue <strong style="color:#b42318">${(function(){const t=new Date();t.setHours(0,0,0,0);return allActivitiesFlat().filter(a=>{if(TERMINAL_STATUSES.includes(a.status))return false;const d=parseDate(a.next);return d&&d<t;}).length;})()}</strong></span>
+        <button class="icon-btn sync-ind" data-open-sync aria-label="Sync" title="${esc(syncTitle())}">${syncBadge()}</button>
         <button class="icon-btn" data-lock aria-label="Lock" title="Lock CIP">🔒</button>
         <div class="avatar">DL</div>
       </div>
@@ -2441,11 +2672,12 @@ window.__startApp = function(){
       {key:'headers',name:'Coloured headers',desc:'Adds a soft colour wash to the workspace headers and record icons, so the action and activity sections feel vivid rather than plain. Colour follows the level.',sw:['#102c5c','#2f64c8','#0f766e']}
     ];
     const tab = state.settingsTab || 'appearance';
-    const nav = [['appearance','Appearance'],['rates','Rates & Units'],['backup','Backup & Restore'],['security','Password & Lock']].map(t=>`<button class="settings-nav-item ${tab===t[0]?'active':''}" data-settings-tab="${t[0]}">${t[1]}</button>`).join('')
+    const nav = [['appearance','Appearance'],['rates','Rates & Units'],['sync','Sync across devices'],['backup','Backup & Restore'],['security','Password & Lock']].map(t=>`<button class="settings-nav-item ${tab===t[0]?'active':''}" data-settings-tab="${t[0]}">${t[1]}</button>`).join('')
 ;
 
     let content;
-    if(tab==='security'){
+    if(tab==='sync'){ content = renderSyncSettings(); }
+    else if(tab==='security'){
       const mins=window.__sec.getAutoLock();
       content = `<div class="block"><div class="block-head"><span>Lock</span></div><div class="block-body">
           <p class="settings-hint">CIP locks itself after a period with no activity. Your data stays encrypted on this device and can only be opened with your password.</p>
@@ -3887,6 +4119,7 @@ function renderCreatorActionSetup(){
     document.querySelectorAll('[data-equip-field]').forEach(el=>el.addEventListener('change',()=>{const[cid,eid,field]=el.dataset.equipField.split('::');const c=db.customers.find(x=>x.id===cid);if(!c)return;const e=(c._equipment||[]).find(x=>x.id===eid);if(!e)return;e[field]=el.value;persistRecordModel();render();}));
     document.querySelectorAll('[data-equip-del]').forEach(el=>el.addEventListener('click',()=>{const[cid,eid]=el.dataset.equipDel.split('::');const c=db.customers.find(x=>x.id===cid);if(!c)return;c._equipment=(c._equipment||[]).filter(x=>x.id!==eid);syncEquipCount(c);persistRecordModel();render();toast('Equipment removed.');}));
     document.querySelectorAll('[data-lock]').forEach(el=>el.addEventListener('click',()=>window.__sec.lock()));
+    bindSyncEvents();
     document.querySelectorAll('[data-autolock]').forEach(el=>el.addEventListener('change',()=>{window.__sec.setAutoLock(Number(el.value));toast('Auto-lock updated.');}));
     document.querySelectorAll('[data-pw-change]').forEach(el=>el.addEventListener('click',async()=>{
       const o=document.querySelector('[data-pw-old]').value,n=document.querySelector('[data-pw-new]').value,n2=document.querySelector('[data-pw-new2]').value;
@@ -3965,6 +4198,76 @@ function renderCreatorActionSetup(){
     document.querySelectorAll('[data-open-details]').forEach(el=>el.addEventListener('click',()=>{state.actionTab='details';state.actionSubtab=actionSubtabDefault(currentAction());state.modal=null;render();}));
     document.querySelectorAll('[data-open-tasks]').forEach(el=>el.addEventListener('click',()=>{state.actionTab='tasks';state.modal=null;render();}));
   }
+
+  /* ===================== SYNC ACROSS DEVICES ============= */
+  function syncState(){ return window.__sync ? window.__sync.status() : {state:'off'}; }
+  function fmtWhen(t){ if(!t) return 'not yet'; const d=new Date(t), now=new Date(); const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); return d.toDateString()===now.toDateString()? 'today at '+hm : String(d.getDate()).padStart(2,'0')+' '+MONTHS[d.getMonth()]+' '+hm; }
+  function syncTitle(){ const s=syncState(); if(!s.on && s.state!=='signedout') return 'Sync is off — tap to set up'; return ({syncing:'Syncing…',offline:'Offline — will sync later',error:'Sync problem — tap for details',choice:'Sync needs your choice',password:'Sync needs your password',signedout:'Sync: please sign in again'})[s.state] || ('Synced '+fmtWhen(s.last)); }
+  function syncBadge(){ const s=syncState(); const col=(!s.on&&s.state!=='signedout')?'#98a2b3':({syncing:'#2f64c8',offline:'#d4972d',error:'#b42318',choice:'#d4972d',password:'#d4972d',signedout:'#b42318'})[s.state]||'#32936f';
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/>${s.state==='syncing'?'<path d="M9.5 14.5h5"/>':(!s.on||['error','signedout','choice','password'].includes(s.state))?'<path d="M12 11.5v3"/><path d="M12 16.6v.1"/>':'<path d="M9.5 14.5l1.8 1.8 3.4-3.6"/>'}</svg>`; }
+  function updateSyncIndicator(){ document.querySelectorAll('[data-open-sync]').forEach(b=>{ b.innerHTML=syncBadge(); b.title=syncTitle(); }); }
+  function renderSyncSettings(){
+    const s=syncState(); const msg=state.syncMsg||'';
+    const intro=`<p class="settings-hint">Keep CIP the same on your phone, laptop and any other device. Changes sync automatically whenever you are online. Your data is encrypted on this device with your CIP password before it is sent, so the sync service only ever stores scrambled data it cannot read.</p>`;
+    const err=msg?`<div class="notice" style="margin-top:10px;border-color:#fda29b;background:#fef3f2;color:#b42318">${esc(msg)}</div>`:'';
+    if(!s.on){
+      return `<div class="block" data-sync-panel><div class="block-head"><span>Connect this device</span></div><div class="block-body">${intro}
+        ${s.state==='signedout'?'<div class="notice" style="margin-bottom:10px">Your sign-in has expired. Sign in again to carry on syncing.</div>':''}
+        <div class="form-grid">
+          <div class="field full"><label class="label">Supabase Project URL</label><input class="input" data-sync-url placeholder="https://xxxx.supabase.co" value="${esc(s.url||'')}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <div class="field full"><label class="label">Publishable key (starts sb_publishable_ — or the legacy anon key)</label><input class="input" data-sync-anon value="${esc(s.anon||'')}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <div class="field half"><label class="label">Sync email</label><input class="input" type="email" data-sync-email value="${esc(s.email||'')}" autocomplete="username" autocapitalize="off"></div>
+          <div class="field half"><label class="label">Sync password (not your CIP password)</label><input class="input" type="password" data-sync-pw autocomplete="current-password"></div>
+          <div class="field full"><button class="btn primary" data-sync-connect>Connect and sync</button></div>
+        </div>${err}
+        <p class="settings-hint" style="margin-top:10px">Use the same CIP password on every device. The sync email and password are the user you created in Supabase.</p>
+      </div></div>`;
+    }
+    let body;
+    if(s.state==='choice'){
+      body=`<div class="notice" style="margin-top:4px"><strong>Your cloud already has CIP data.</strong> If this is a new device, use the cloud copy. If you have also been entering records on this device, merge them.</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" data-sync-choose="cloud">Use the cloud copy (recommended)</button><button class="btn" data-sync-choose="merge">Merge this device with the cloud</button></div>`;
+    } else if(s.state==='password'){
+      body=`<div class="notice" style="margin-top:4px"><strong>The cloud copy was saved with a different CIP password.</strong> Type the CIP password you use on your other device. This device will then use that password too.</div>
+        <div class="form-grid" style="margin-top:10px"><div class="field half"><label class="label">CIP password from your other device</label><input class="input" type="password" data-sync-cloudpw autocomplete="off"></div>
+        <div class="field full"><button class="btn primary" data-sync-cloudpw-go>Unlock cloud copy</button></div></div>`;
+    } else {
+      const label={syncing:'Syncing…',offline:'Offline',error:'Problem'}[s.state]||'✓ Up to date';
+      body=`<div class="kv"><div class="k">Status</div><div class="v">${label}</div></div>
+        ${s.msg?`<div class="kv"><div class="k"></div><div class="v">${esc(s.msg)}</div></div>`:''}
+        <div class="kv"><div class="k">Last synced</div><div class="v">${fmtWhen(s.last)}</div></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" data-sync-now>Sync now</button></div>`;
+    }
+    return `<div class="block" data-sync-panel><div class="block-head"><span>Sync across devices</span></div><div class="block-body">${intro}
+        <div class="kv"><div class="k">Signed in as</div><div class="v">${esc(s.email||'')}</div></div>
+        ${body}${err}
+      </div></div>
+      <div class="block" style="margin-top:12px"><div class="block-head"><span>This device</span></div><div class="block-body">
+        <p class="settings-hint">Disconnecting stops syncing on this device only. Your records stay here and in the cloud.</p>
+        <button class="btn" data-sync-disconnect>Disconnect this device</button>
+      </div></div>`;
+  }
+  function bindSyncEvents(){
+    document.querySelectorAll('[data-open-sync]').forEach(el=>el.addEventListener('click',()=>{ state.route='settings'; state.settingsTab='sync'; state.modal=null; render(); }));
+    const go=async(fn,btn,busyText)=>{ if(btn){ btn.disabled=true; btn.textContent=busyText; } state.syncMsg=''; const m=await fn(); state.syncMsg=m||''; render(); };
+    document.querySelectorAll('[data-sync-connect]').forEach(el=>el.addEventListener('click',()=>{ const v=a=>{const i=document.querySelector(a);return i?i.value:'';};
+      go(()=>window.__sync.connect(v('[data-sync-url]'),v('[data-sync-anon]'),v('[data-sync-email]'),v('[data-sync-pw]')),el,'Connecting…'); }));
+    document.querySelectorAll('[data-sync-now]').forEach(el=>el.addEventListener('click',()=>go(()=>window.__sync.now().then(()=>''),el,'Syncing…')));
+    document.querySelectorAll('[data-sync-choose]').forEach(el=>el.addEventListener('click',()=>go(()=>window.__sync.choose(el.dataset.syncChoose).then(()=>''),el,'Working…')));
+    document.querySelectorAll('[data-sync-cloudpw-go]').forEach(el=>el.addEventListener('click',()=>{ const i=document.querySelector('[data-sync-cloudpw]'); go(()=>window.__sync.cloudPassword(i?i.value:''),el,'Checking…'); }));
+    document.querySelectorAll('[data-sync-disconnect]').forEach(el=>el.addEventListener('click',()=>go(()=>window.__sync.disconnect().then(()=>''),el,'Disconnecting…')));
+  }
+  window.__cipToast = (m)=>toast(m);
+  window.__cipUiBusy = ()=>{ if(state.modal) return true; const a=document.activeElement; return !!(a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)); };
+  window.__cipApplyRemote = ()=>{
+    restoreRecordModel();
+    state.taskData = loadTasks();
+    state.layout = loadLayout();
+    try{ const t=__store.getItem('cip.theme'); if(t==='minimal'||t==='category'||t==='headers') state.theme=t; }catch(e){}
+    try{ const r=JSON.parse(__store.getItem('cip.rates')); if(r&&r.rate){ state.rates={currency:r.currency==='GBP'?'GBP':'EUR',rate:Object.assign({},state.rates.rate,r.rate)}; } }catch(e){}
+    render();
+  };
+  if(window.__sync) window.__sync.onChange(()=>{ updateSyncIndicator(); if(state.route==='settings'&&state.settingsTab==='sync'&&!window.__cipUiBusy()) render(); });
 
   function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
   render();

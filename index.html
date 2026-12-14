@@ -515,7 +515,7 @@
   @media(max-width:980px){.creator-detail-shell{grid-template-columns:1fr}.creator-section-nav{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:5px;overflow:auto}.creator-section-nav-head{display:none}.creator-section-btn{min-width:180px;margin:0}.creator-task-row{grid-template-columns:1fr 1fr}.creator-task-row>*:nth-child(n+3){grid-column:auto}.creator-review-grid{grid-template-columns:1fr}}
   .blocker-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.blocker{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:9px;padding:9px;border:1px solid var(--line);border-radius:6px;align-items:center}.blocker.error{border-color:#f2bbb7;background:#fff8f7}.blocker.ok{border-color:#bfe4cf;background:#f5fbf7}.blocker-icon{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}.blocker.error .blocker-icon{background:#fee4e2;color:#b42318}.blocker.ok .blocker-icon{background:#dff3e7;color:#18794e}
   .empty{padding:45px 20px;text-align:center;color:#667085}.empty strong{display:block;color:#344054;margin-bottom:5px}
-  .toast{position:fixed;right:18px;bottom:18px;background:#172033;color:#fff;padding:10px 14px;border-radius:7px;box-shadow:var(--shadow);z-index:200;font-weight:650;animation:toastin .18s ease}
+  .toast{position:fixed;right:18px;bottom:18px;background:#172033;color:#fff;padding:10px 14px;border-radius:7px;box-shadow:var(--shadow);z-index:200;font-weight:650;animation:toastin .18s ease;pointer-events:none}
   @keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
@@ -1716,6 +1716,8 @@
           if(await push(remoteRev, local)){ await saveBase(remoteRev+1, local); return 'ok'; }
           continue;
         }
+        // the cloud has newer data but you are in the middle of something: wait, without downloading it again and again
+        if(base && remoteRev && remoteRev!==base.rev && uiBusy(force)) return 'busy';
         var remote=null;
         if(remoteRev){
           var rows=await api('/rest/v1/cip_sync?select=rev,blob');
@@ -1747,7 +1749,8 @@
       if(running){ again=true; return running; }
       if(!conf||!conf.refresh||!key||st.needChoice||st.needPassword){ return Promise.resolve(); }
       if(!navigator.onLine){ set('offline','You are offline. Changes are saved here and will sync when you reconnect.'); return Promise.resolve(); }
-      set('syncing');
+      // quick background checks don't flash the sync icon; only show "Syncing…" if it takes a moment
+      var showBusy=setTimeout(function(){ if(running) set('syncing'); }, force===true?0:800);
       running=(async function(){
         try{
           var r=await cycle(force===true);
@@ -1762,7 +1765,7 @@
           else if(e.code==='PGRST205'||e.code==='42P01'||e.status===404){ set('error','The sync table is missing in Supabase. Run the setup SQL (step 3) and try again.'); }
           else { set('error','Sync problem: '+e.message); schedule(60000); }
         }
-      })().finally(function(){ running=null; if(again){ again=false; schedule(500); } });
+      })().finally(function(){ clearTimeout(showBusy); running=null; if(again){ again=false; schedule(500); } });
       return running;
     }
 
@@ -1873,7 +1876,7 @@
 <script>
 window.__startApp = function(){
 (() => {
-  const APP_VERSION = 'v58';
+  const APP_VERSION = 'v59';
   const state = {
     route: 'customers',
     customerTab: 'activities',
@@ -3986,7 +3989,7 @@ function renderCreatorActionSetup(){
 
   function bindEvents(){
     document.querySelectorAll('[data-sort]').forEach(el=>el.addEventListener('click',()=>{const pp=el.dataset.sort.split('::');const tk=pp[0],key=pp[1];state.sort=state.sort||{};const cur=state.sort[tk];if(cur&&cur.key===key)cur.dir*=-1;else state.sort[tk]={key,dir:1};render();}));
-    document.querySelectorAll('[data-route]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();state.route=el.dataset.route;if(el.dataset.customerTab)state.customerTab=el.dataset.customerTab;if(el.dataset.activityTab)state.activityTab=el.dataset.activityTab;if(state.route==='customer'&&!el.dataset.customerTab) state.customerTab='activities';render();}));
+    document.querySelectorAll('#app [data-route]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();state.route=el.dataset.route;if(el.dataset.customerTab)state.customerTab=el.dataset.customerTab;if(el.dataset.activityTab)state.activityTab=el.dataset.activityTab;if(state.route==='customer'&&!el.dataset.customerTab) state.customerTab='activities';render();}));
     document.querySelectorAll('[data-customer]').forEach(el=>el.addEventListener('click',e=>{if(e.target.matches('input')) return;state.selectedCustomer=el.dataset.customer;state.route='customer';state.customerTab='activities';render();}));
     document.querySelectorAll('[data-customer-tab]').forEach(el=>el.addEventListener('click',()=>{state.customerTab=el.dataset.customerTab;render();}));
     document.querySelectorAll('[data-dashboard-report]').forEach(el=>el.addEventListener('click',()=>toast('Reports are not available yet.')));
@@ -4035,8 +4038,8 @@ function renderCreatorActionSetup(){
       });
     });
     document.querySelectorAll('[data-action-status]').forEach(el=>el.addEventListener('change',()=>{const action=actions.find(a=>a.id===state.selectedAction)||actions[0];if(!action)return;const next=el.value;if(next==='Done'){const b=actionDoneBlockers(action);if(b.length){state.modal='completeAction';el.value=action.status;render();return;}action.status='Done';action.updated='today';syncTaskCount(action);syncActivityActionCount();persistRecordModel();render();toast('Action completed.');return;}if(next==='Cancelled'||next==='Skipped'){state.pendingActionStatus=next;state.modal='terminalActionStatus';el.value=action.status;render();return;}action.status=next;action.updated='today';syncActivityActionCount();persistRecordModel();render();toast('Action status changed to '+next+'.');}));
-    document.querySelectorAll('[data-action-owner]').forEach(el=>el.addEventListener('change',()=>{const action=actions.find(a=>a.id===state.selectedAction)||actions[4];action.owner=el.value;persistRecordModel();render();toast('Action owner updated.');}));
-    document.querySelectorAll('[data-confirm-terminal-status]').forEach(el=>el.addEventListener('click',()=>{const reason=(document.getElementById('terminal-reason')||{}).value||'';if(!reason){toast('Select a reason first.');return;}const action=actions.find(a=>a.id===state.selectedAction)||actions[0];action.status=state.pendingActionStatus||'Cancelled';action.reason=reason;action.reasonNote=(document.getElementById('terminal-note')||{}).value||'';action.updated='today';syncActivityActionCount();persistRecordModel();state.pendingActionStatus=null;state.modal=null;render();toast('Action '+action.status.toLowerCase()+'.');}));
+    document.querySelectorAll('[data-action-owner]').forEach(el=>el.addEventListener('change',()=>{const action=actions.find(a=>a.id===state.selectedAction)||actions[0];if(!action)return;action.owner=el.value;persistRecordModel();render();toast('Action owner updated.');}));
+    document.querySelectorAll('[data-confirm-terminal-status]').forEach(el=>el.addEventListener('click',()=>{const reason=(document.getElementById('terminal-reason')||{}).value||'';if(!reason){toast('Select a reason first.');return;}const action=actions.find(a=>a.id===state.selectedAction)||actions[0];if(!action){state.modal=null;state.pendingActionStatus=null;render();return;}action.status=state.pendingActionStatus||'Cancelled';action.reason=reason;action.reasonNote=(document.getElementById('terminal-note')||{}).value||'';action.updated='today';syncActivityActionCount();persistRecordModel();state.pendingActionStatus=null;state.modal=null;render();toast('Action '+action.status.toLowerCase()+'.');}));
     document.querySelectorAll('[data-confirm-complete-status]').forEach(el=>el.addEventListener('click',()=>{const action=actions.find(a=>a.id===state.selectedAction)||actions[0];if(!action||actionDoneBlockers(action).length)return;action.status='Done';action.updated='today';syncActivityActionCount();persistRecordModel();state.modal=null;render();toast('Action completed.');}));
     document.querySelectorAll('[data-action-date]').forEach(el=>el.addEventListener('change',()=>{const action=actions.find(a=>a.id===state.selectedAction)||actions[0];if(!action)return;action[el.dataset.actionDate]=el.value;action.updated='today';persistRecordModel();render();}));
     document.querySelectorAll('[data-action-driver]').forEach(el=>el.addEventListener('change',()=>{const action=actions.find(a=>a.id===state.selectedAction)||actions[0];if(action){action.driver=el.value;action.updated='today';persistRecordModel();render();}}));
@@ -4401,7 +4404,7 @@ function renderCreatorActionSetup(){
   };
   if(window.__sync) window.__sync.onChange(()=>{ updateSyncIndicator(); if(state.route==='settings'&&state.settingsTab==='sync'&&!window.__cipUiBusy()) render(); });
 
-  function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+  function toast(msg){document.querySelectorAll('body > .toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
   render();
 })();
 };

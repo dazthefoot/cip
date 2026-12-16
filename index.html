@@ -243,6 +243,21 @@
   .wl-periods{display:flex;gap:6px}
   .wl-periods .filter-chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#eaf1ff}
   .wl-periods .filter-chip.active{background:#fff;color:#1849a9;border-color:#fff}
+  .wl-filterbar .wl-searchfilter{flex:2 1 240px}
+  .wl-filterbar .wl-actsearch{width:100%}
+  .wl-filterbar .wl-actsearch input{width:100%}
+  .wl-filterbtns{display:flex;gap:8px;align-items:flex-end}
+  .wl-closed-btn.active{background:#eaf1ff;border-color:#9ebaf0;color:#1849a9}
+  .wl-closed-btn[disabled]{opacity:.55;cursor:default}
+  .wl-filterbar .wl-actsummary{flex:1 1 100%}
+  .wl-filtering .dashboard-card[data-card-key="activities"]{order:-3;grid-column:1/-1;box-shadow:0 0 0 2px #9ebaf0}
+  .wl-actsummary{font-size:11px;color:#667085}
+  .wl-closed-row{opacity:.72}
+  .wl-closed-row .cell-title{text-decoration:line-through;text-decoration-color:#98a2b3}
+  .wl-hits{margin-top:5px;display:flex;flex-direction:column;gap:3px}
+  .wl-hit{font-size:11px;color:#0f766e;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .wl-hit.more{color:#667085}
+  mark.wl-hl{background:#fff1b8;color:inherit;padding:0 1px;border-radius:2px}
   .gauge-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px}
   .gauge-svg{width:150px;height:150px}
   .gauge-pct{font-size:22px;font-weight:820}
@@ -1489,7 +1504,15 @@
     /* field-focused: show key numbers, priorities and deadlines first; the rest is behind "Show all" */
     body:not(.m-more) .m-extra{display:none!important}
     body:not(.m-more)[data-route="dashboard"] .dashboard-card:not([data-card-key="attention"]):not([data-card-key="deadlines"]){display:none!important}
-    body:not(.m-more)[data-route="workload"] .dashboard-card:not([data-card-key="priorities"]):not([data-card-key="tasks"]){display:none!important}
+    body:not(.m-more)[data-route="workload"] .dashboard-card:not([data-card-key="priorities"]):not([data-card-key="tasks"]):not([data-card-key="activities"]){display:none!important}
+    [data-route="workload"] .dashboard-card[data-card-key="activities"]{order:-1}
+    .wl-filterbar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px}
+    .wl-filterbar .dfilter{min-width:0}
+    .wl-filterbar .wl-searchfilter,.wl-filterbar .wl-filterbtns,.wl-filterbar .wl-actsummary{grid-column:1/-1}
+    .wl-filterbar select{width:100%;min-height:40px;font-size:16px}
+    .wl-actsearch input{font-size:16px;min-height:42px}
+    .wl-filterbtns .btn{flex:1 1 0;justify-content:center;min-height:40px}
+    [data-route="workload"] .dashboard-card[data-card-key="activities"] .dashboard-card-body{overflow:visible;max-height:none}
     body:not(.m-more)[data-route="workload"] .wl-widgets-btn,body:not(.m-more)[data-route="workload"] .wl-viewas{display:none!important}
     body:not(.m-more) .wl-task:nth-child(n+11){display:none}
     [data-route="dashboard"] .dashboard-card[data-card-key="attention"]{order:-2}
@@ -1876,7 +1899,7 @@
 <script>
 window.__startApp = function(){
 (() => {
-  const APP_VERSION = 'v59';
+  const APP_VERSION = 'v61';
   const state = {
     route: 'customers',
     customerTab: 'activities',
@@ -1930,6 +1953,10 @@ window.__startApp = function(){
     workloadUser: 'Darren Lightfoot',
     workloadPeriod: 'week',
     workloadCustomizeOpen: false,
+    wlActSearch: '',
+    wlActStatus: [],
+    wlF: {customer:'',type:'',status:'',priority:'',category:''},
+    wlShowClosed: false,
     layout: null,
     openCardMenu: null,
     files: {},
@@ -2701,11 +2728,50 @@ window.__startApp = function(){
     const catC={}; myActions.forEach(a=>{const cat=(a.path||'Other').split(' / ')[0]; catC[cat]=(catC[cat]||0)+1;});
     const catRows = Object.keys(catC).sort((a,b)=>catC[b]-catC[a]).map((k,i)=>({label:k,value:catC[k],color:DASH_CAT_COLORS[i%DASH_CAT_COLORS.length]}));
 
-    /* my activities table */
-    const actsTable = (list,empty)=> list.length? `<div class="table-wrap"><table><thead><tr><th>Activity</th><th>Status</th><th>Priority</th><th>Customer</th><th>Next / Due</th><th>Actions</th></tr></thead><tbody>`+
-      list.map(a=>`<tr class="clickable" data-go-activity="${a._cust.id}|${a.id}"><td><div class="id-link mono">${a.id}</div><div class="cell-title">${a.title}</div><div class="cell-sub">${a.type}</div></td><td>${statusBadge(a.status)}</td><td><span class="priority ${(a.priority||'').toLowerCase()}"><span class="priority-dot"></span>${a.priority}</span></td><td>${a._cust.name}</td><td>${a.next}</td><td>${a.actions}</td></tr>`).join('')+
+    /* my activities: status filters, quick search (activity + its actions), closed hidden by default */
+    const wlQ = (state.wlActSearch||'').trim().toLowerCase();
+    const wlTerms = wlQ ? wlQ.split(/\s+/) : [];
+    const wf = state.wlF || (state.wlF={customer:'',type:'',status:'',priority:'',category:''});
+    const flatText = o => Object.keys(o).filter(k=>k[0]!=='_').map(k=>{const v=o[k]; return (typeof v==='string'||typeof v==='number')?String(v):Array.isArray(v)?v.filter(x=>typeof x==='string').join(' '):'';}).join(' ');
+    const actionText = ac => (flatText(ac)+' '+(ac._tasks||[]).map(t=>[t.task,t.assignee,t.status].join(' ')).join(' ')).toLowerCase();
+    const hasAll = txt => wlTerms.every(t=>txt.includes(t));
+    const actCats = a => (a._actions||[]).map(ac=>(ac.path||'Other').split(' / ')[0]);
+    const passDrop = (a,skip) => (skip==='customer'||!wf.customer||a._cust.id===wf.customer) && (skip==='type'||!wf.type||a.type===wf.type) && (skip==='priority'||!wf.priority||a.priority===wf.priority) && (skip==='category'||!wf.category||actCats(a).includes(wf.category));
+    const searched = myActs.map(a=>{
+      if(!wlTerms.length) return {a, hits:[]};
+      const own = (flatText(a)+' '+a._cust.name).toLowerCase();
+      const hits = (a._actions||[]).filter(ac=>hasAll(actionText(ac)));
+      return (hasAll(own) || hits.length) ? {a, hits} : null;
+    }).filter(Boolean);
+    const closedCount = myActs.filter(a=>!isOpenStatus(a.status)).length;
+    const wantsClosedStatus = !!wf.status && !isOpenStatus(wf.status);
+    const showClosed = state.wlShowClosed || wlTerms.length>0 || wantsClosedStatus;
+    const visible = x => showClosed || isOpenStatus(x.a.status);
+    const shownActs = searched.filter(x=>visible(x) && passDrop(x.a) && (!wf.status || x.a.status===wf.status));
+    const hiddenClosed = !showClosed ? searched.filter(x=>!isOpenStatus(x.a.status) && passDrop(x.a)).length : 0;
+    const hl = txt => { let h=esc(txt); if(!wlTerms.length) return h; wlTerms.forEach(t=>{ const re=new RegExp('('+esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'); h=h.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt2)=>tag?tag:txt2.replace(re,'<mark class="wl-hl">$1</mark>')); }); return h; };
+    /* option counts respect the other active filters, so each choice shows what it would give */
+    const cnt = (key,fn) => { const c={}; searched.forEach(x=>{ if(!passDrop(x.a,key)) return; if(key!=='status' && wf.status && x.a.status!==wf.status) return; if(key!=='status' && !visible(x)) return; [].concat(fn(x.a)).filter((v,i,arr)=>arr.indexOf(v)===i).forEach(v=>c[v]=(c[v]||0)+1); }); return c; };
+    const wsel = (key,label,opts,counts) => `<div class="dfilter"><label>${label}</label><select class="select" data-wl-filter="${key}"><option value="">All</option>${opts.map(o=>`<option value="${esc(o.v)}" ${o.v===wf[key]?'selected':''}>${esc(o.l)} (${counts[o.v]||0})</option>`).join('')}</select></div>`;
+    const uniq = arr => [...new Set(arr.filter(Boolean))].sort(byName);
+    const custOpts = [...new Map(myActs.map(a=>[a._cust.id,a._cust.name])).entries()].map(([v,l])=>({v,l})).sort((x,y)=>byName(x.l,y.l));
+    const activeFilterCount = Object.keys(wf).filter(k=>wf[k]).length + (wlTerms.length?1:0);
+    const anyFilter = activeFilterCount>0;
+    const closedBtn = `<button class="btn small wl-closed-btn ${state.wlShowClosed?'active':''}" data-wl-closed ${(wlTerms.length||wantsClosedStatus)?'disabled title="Searches and closed statuses always include closed activities"':''}>${state.wlShowClosed?'Hide closed':'Show closed'} (${closedCount})</button>`;
+    const wlFilterBar = `<div class="dash-filters wl-filterbar">
+      <div class="dfilter wl-searchfilter"><label>Search activities &amp; actions</label><div class="searchbox wl-actsearch"><span class="search-symbol">${icon('search')}</span><input id="wl-act-search" type="search" enterkeyhint="search" autocomplete="off" value="${esc(state.wlActSearch||'')}" placeholder="Activity, action, customer, task…" /></div></div>
+      ${wsel('customer','Customer',custOpts,cnt('customer',a=>a._cust.id))}
+      ${wsel('type','Activity type',uniq(myActs.map(a=>a.type)).map(v=>({v,l:v})),cnt('type',a=>a.type))}
+      ${wsel('status','Status',STATUSES.map(v=>({v,l:v+(isOpenStatus(v)?'':' · closed')})),cnt('status',a=>a.status))}
+      ${wsel('priority','Priority',['High','Medium','Low'].map(v=>({v,l:v})),cnt('priority',a=>a.priority))}
+      ${wsel('category','Action category',uniq(myActs.flatMap(actCats)).map(v=>({v,l:v})),cnt('category',actCats))}
+      <div class="wl-filterbtns">${closedBtn}${anyFilter?`<button class="btn small" data-wl-clear>Clear filters (${activeFilterCount})</button>`:''}</div>
+      <div class="wl-actsummary">Filters the <strong>My Activities</strong> list: ${shownActs.length} of ${myActs.length} shown${hiddenClosed?` · ${hiddenClosed} closed hidden`:''}${wlTerms.length&&!state.wlShowClosed?' · search includes closed':''}</div>
+    </div>`;
+    const actsTable = (list,empty)=> list.length? `<div class="table-wrap"><table class="m-cards wl-acts-table"><thead><tr><th>Activity</th><th>Status</th><th>Priority</th><th>Customer</th><th>Next / Due</th><th>Actions</th></tr></thead><tbody>`+
+      list.map(({a,hits})=>`<tr class="clickable ${isOpenStatus(a.status)?'':'wl-closed-row'}" data-go-activity="${a._cust.id}|${a.id}"><td class="m-title"><div class="id-link mono">${hl(a.id)}</div><div class="cell-title">${hl(a.title)}</div><div class="cell-sub">${hl(a.type)}</div>${hits.length?`<div class="wl-hits">`+hits.slice(0,4).map(ac=>`<div class="wl-hit">${icon('action')} <span>${hl(ac.name||ac.subject||ac.id)}</span> ${statusBadge(ac.status)}</div>`).join('')+(hits.length>4?`<div class="wl-hit more">+${hits.length-4} more matching actions</div>`:'')+`</div>`:''}</td><td data-label="Status">${statusBadge(a.status)}</td><td data-label="Priority"><span class="priority ${(a.priority||'').toLowerCase()}"><span class="priority-dot"></span>${a.priority}</span></td><td data-label="Customer">${hl(a._cust.name)}</td><td data-label="Next / Due">${hl(a.next)}</td><td data-label="Actions">${a.actions}</td></tr>`).join('')+
       `</tbody></table></div>` : `<div class="template-empty">${empty}</div>`;
-    const myActsCard = actsTable(myActs, 'You don’t own any activities yet.');
+    const myActsCard = actsTable(shownActs, !myActs.length ? 'You don’t own any activities yet.' : anyFilter ? '<strong>No matches</strong>Nothing matches this search or filter, including closed activities.' : '<strong>No open activities</strong>Tap “Show closed” to see your closed ones.');
 
     /* my tasks (explicit assignee) */
     const myTasks = []; allActivitiesFlat().forEach(a=>(a._actions||[]).forEach(ac=>{ensureActionTasks(ac);(ac._tasks||[]).forEach(t=>{if(t.assignee===user)myTasks.push({task:t.task,status:t.status,action:ac.name,due:t.due||'—'});});}));
@@ -2743,9 +2809,9 @@ window.__startApp = function(){
     const wlCustomize = state.workloadCustomizeOpen
       ? `<div class="dash-customize" style="margin-top:0"><div class="dash-customize-head">Show / hide widgets</div>${wlWidgets.map(w=>`<label class="dash-widget-toggle"><input type="checkbox" data-wl-widget="${w.key}" ${!wlHidden[w.key]?'checked':''}/> ${w.title}</label>`).join('')}</div>`
       : '';
-    const grid = renderWidgetGrid('workload', wlWidgets, wlHidden);
+    const grid = renderWidgetGrid('workload', wlWidgets, anyFilter ? Object.assign({}, wlHidden, {activities:false}) : wlHidden);
 
-    return `<div class="page">
+    return `<div class="page ${anyFilter?'wl-filtering':''}">
       <div class="wl-header">
         <div class="wl-identity"><div class="wl-avatar">${myIni}</div><div><div class="dash-title-row"><div class="wl-name">${user}</div></div><div class="wl-role">${personRole(user)} · ${myOpenActs.length} open activities · ${dueThisWeek.length} due this week · ${overdue.length} overdue</div></div></div>
         <div class="wl-controls">
@@ -2755,6 +2821,7 @@ window.__startApp = function(){
         </div>
       </div>
       ${wlCustomize}
+      ${wlFilterBar}
       ${kpiStrip}
       ${grid}
       ${phoneMoreButton('charts and lists')}
@@ -4115,6 +4182,10 @@ function renderCreatorActionSetup(){
     document.querySelectorAll('[data-dash-save-cancel]').forEach(el=>el.addEventListener('click',()=>{state.dashSaveOpen=false;render();}));
     document.querySelectorAll('[data-dash-save-confirm]').forEach(el=>el.addEventListener('click',()=>{const input=document.getElementById('dash-preset-name');const name=(input&&input.value||'').trim();if(!name){toast('Give the view a name first.');return;}if(state.dashPresets.find(p=>p.name===name)){toast('A view with that name already exists.');return;}state.dashPresets.push({name,builtin:false,widgets:Object.assign({},state.dashWidgets),filters:Object.assign({},state.dashFilters)});state.dashPreset=name;state.dashSaveOpen=false;render();toast('“'+name+'” view saved.');}));
     document.querySelectorAll('[data-workload-user]').forEach(el=>el.addEventListener('change',()=>{state.workloadUser=el.value;render();}));
+    const wlSearch=document.getElementById('wl-act-search');if(wlSearch){wlSearch.addEventListener('input',()=>{const st=wlSearch.selectionStart;state.wlActSearch=wlSearch.value;render();const x=document.getElementById('wl-act-search');if(x){x.focus({preventScroll:true});try{x.setSelectionRange(st,st);}catch(_){}}});}
+    document.querySelectorAll('[data-wl-filter]').forEach(el=>el.addEventListener('change',()=>{state.wlF=Object.assign({},state.wlF||{},{[el.dataset.wlFilter]:el.value});render();}));
+    document.querySelectorAll('[data-wl-closed]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();state.wlShowClosed=!state.wlShowClosed;render();}));
+    document.querySelectorAll('[data-wl-clear]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();state.wlActSearch='';state.wlActStatus=[];state.wlF={customer:'',type:'',status:'',priority:'',category:''};render();}));
     document.querySelectorAll('[data-workload-period]').forEach(el=>el.addEventListener('click',()=>{state.workloadPeriod=el.dataset.workloadPeriod;render();}));
     document.querySelectorAll('[data-wl-customize]').forEach(el=>el.addEventListener('click',()=>{state.workloadCustomizeOpen=!state.workloadCustomizeOpen;render();}));
     document.querySelectorAll('[data-wl-widget]').forEach(el=>el.addEventListener('change',()=>{const L=ensureLayout('workload');L.hidden[el.dataset.wlWidget]=!el.checked;saveLayout();render();}));

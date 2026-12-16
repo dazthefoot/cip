@@ -1,5 +1,5 @@
 // CIP service worker: load the live site first, fall back to the saved copy when offline.
-const CACHE = 'cip-v59';
+const CACHE = 'cip-v61';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const TIMEOUT_MS = 6000;
 

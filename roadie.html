@@ -295,23 +295,30 @@ async function tales(){await feedsReady;const heard=new Set(ls.get('heard',[])),
   m.sort((x,y)=>heard.has(x.id)-heard.has(y.id));if(!m.length)throw 0;return m.map(s=>({kind:'audio',id:s.id,title:s.name,sub:s.line,url:s.url,secs:s.secs}))}
 
 /* podcasts. One episode plays in the journey and picks up where it stopped. The rest are there to tap. */
-const podPos=()=>ls.get('pos',{}),podOn=()=>Array.isArray(set.pods)?set.pods:['leftlion'];
+const podPos=()=>ls.get('pos',{}),podOff=()=>set.podsOff||[];
 const dayMonth=d=>toDate(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const podKey=u=>String(u).split('?')[0];let shows=[];
 function podKeep(it,t){const p=podPos();delete p[it.id];if(t>30)p[it.id]=Math.floor(t);ls.set('pos',Object.fromEntries(Object.entries(p).slice(-40)))}
-function podDone(it){podKeep(it,0);const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-200))}
+function podDone(it){podKeep(it,0);const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-800))}
+/* skipped: never picked again by itself, but still there to tap */
+function podSkip(it){const h=ls.get('podskip',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('podskip',h.slice(-400))}
+/* which shows have been on lately, newest last, so the next journey gets a different one */
+function podStart(it){const h=ls.get('podlast',[]).filter(x=>x!==it.pod);h.push(it.pod);ls.set('podlast',h)}
+const shuffle=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return(h^h>>>15)>>>0};
 async function podFeed(s){const k='pod:'+s.id,c=await kv.get(k).catch(()=>null);if(c&&Date.now()-c.t<864e5)return c.eps;
   try{const res=await fetch(s.feed,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw 0;const X=new DOMParser().parseFromString(await res.text(),'text/xml'),eps=[...X.getElementsByTagName('item')].slice(0,30).map(i=>{const g=t=>i.getElementsByTagName(t)[0]?.textContent.trim()||'',D=g('itunes:duration').split(':').reduce((a,x)=>a*60+(+x||0),0),w=new Date(g('pubDate'));
     return{t:g('title').replace(/Podcast #/g,''),d:isNaN(w)?'':iso(w),s:D||1800,u:i.getElementsByTagName('enclosure')[0]?.getAttribute('url')||''}}).filter(e=>safe(e.u)&&e.t);if(!eps.length)throw 0;kv.set(k,{t:Date.now(),eps}).catch(()=>{});return eps}catch{return c?.eps}}
 async function podcasts(){const x=await extras();shows=x?.podcasts||[];if(!shows.length)throw 0;
   const live=await Promise.all(shows.map(s=>s.feed?podFeed(s):null)),heard=ls.get('heard',[]),pos=podPos();
   const L=shows.map((s,i)=>(live[i]||s.eps).map(e=>{const id='pod:'+podKey(e.u);return{kind:'pod',id,show:'',pod:s.id,title:e.t,sub:[s.name,e.d&&dayMonth(e.d),pos[id]?Math.max(1,Math.round((e.s-pos[id])/60))+' min left':mm(e.s)].filter(Boolean).join(', '),url:e.u,secs:Math.max(60,e.s-(pos[id]||0)),quiet:true,old:heard.includes(id)}}));
-  const on=podOn(),going=L.flat().find(e=>pos[e.id]&&on.includes(e.pod));
-  /* otherwise the newest one not heard yet, from the show played longest ago */
-  const last=i=>Math.max(-1,...L[i].map(e=>heard.lastIndexOf(e.id))),pick=going||shows.map((s,i)=>({i,e:L[i].find(e=>!e.old)})).filter(o=>o.e&&on.includes(shows[o.i].id)).sort((a,b)=>last(a.i)-last(b.i)||a.i-b.i)[0]?.e;
-  if(pick)pick.quiet=false;return L.flat()}
-const podBody=d=>shows.map(s=>{const E=d.items.map((x,k)=>({x,k})).filter(o=>o.x.pod===s.id),top=E.find(o=>!o.x.quiet)||E.find(o=>!o.x.old)||E[0],row=o=>`<div class="item"><h3>${esc(o.x.title)}</h3><p class="small soft" style="margin-top:2px">${esc(o.x.sub)}${o.x.old?', played':''}</p><div class="row"><button class="play" data-play="podcasts:${o.k}">Play this</button>${!o.x.quiet?`<button data-done="${o.k}">Not this one</button>`:''}</div></div>`;
-  return top?`<div class="item"><h3>${esc(s.name)}</h3><p class="small soft" style="margin-top:2px">${esc(s.about)}</p><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 12px">Use in my journeys<input type="checkbox" class="sw" data-pod="${s.id}" ${podOn().includes(s.id)?'checked':''}></label>${row(top)}<details><summary style="padding:12px 0;font-weight:700">All ${E.length} episodes</summary>${E.map(row).join('')}</details></div>`:''}).join('');
+  const off=podOff(),skipped=ls.get('podskip',[]),lately=ls.get('podlast',[]),day=iso(new Date()),F=L.map(l=>l.filter(e=>!e.old)),ok=e=>!skipped.includes(e.id)&&!off.includes(e.pod);
+  /* carry on with one that was stopped part way. Otherwise the show not heard for longest, shuffled daily. */
+  const going=F.flat().filter(e=>pos[e.id]&&ok(e)).sort((a,b)=>lately.indexOf(b.pod)-lately.indexOf(a.pod))[0];
+  const pick=going||F.map(l=>l.find(ok)).filter(Boolean).sort((a,b)=>lately.indexOf(a.pod)-lately.indexOf(b.pod)||shuffle(day+a.pod)-shuffle(day+b.pod))[0];
+  if(pick)pick.quiet=false;const all=F.flat();if(!all.length)all.push({kind:'pod',quiet:true,none:true});return all}
+const podBody=d=>shows.map(s=>{const E=d.items.map((x,k)=>({x,k})).filter(o=>o.x.pod===s.id),skipped=ls.get('podskip',[]),top=E.find(o=>!o.x.quiet)||E.find(o=>!skipped.includes(o.x.id))||E[0],row=o=>`<div class="item"><h3>${esc(o.x.title)}</h3><p class="small soft" style="margin-top:2px">${esc(o.x.sub)}</p><div class="row"><button class="play" data-play="podcasts:${o.k}">Play this</button>${!o.x.quiet?`<button data-done="${o.k}">Never play this</button>`:''}</div></div>`;
+  return `<div class="item"><h3>${esc(s.name)}</h3><p class="small soft" style="margin-top:2px">${esc(s.about)}</p><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 12px">Use in my journeys<input type="checkbox" class="sw" data-pod="${s.id}" ${podOff().includes(s.id)?'':'checked'}></label>${top?row(top):'<p class="soft">You have heard all of these.</p>'}${E.length>1?`<details><summary style="padding:12px 0;font-weight:700">${E.length-1} more to hear</summary>${E.filter(o=>o!==top).map(row).join('')}</details>`:''}</div>`}).join('')+(podPast()?`<button data-podback="1" style="margin:14px 0">Bring back played and skipped (${podPast()})</button>`:'');
+const podPast=()=>new Set([...ls.get('heard',[]).filter(x=>String(x).startsWith('pod:')),...ls.get('podskip',[])]).size;
 
 /* 8. music by artists in the gig guide: tonight first, then the next dates. Each artist once. */
 function gigMusic(){const t=iso(new Date()),by=new Map();
@@ -421,17 +428,17 @@ async function load(i,first){
   it.file=null;if(it.kind==='speech'){it.bits||=bits(it.parts);si=0;if(!first||!au.src){au.loop=true;au.src=HUSH}playAu();ui();if(useAz(it)){try{it.file=await voiceFile(it)}catch(e){it.noAz=true;if(e.status===401||e.status===403)azOut=azWhy(e);if(g===gen)say(azWhy(e)+' Using the iPhone voice.')}if(g!==gen)return}if(!it.file)return speakFrom(0)}
   si=0;ui();
   let u;if(it.file){if(objUrl)URL.revokeObjectURL(objUrl);u=objUrl=URL.createObjectURL(it.file)}else u=it.kind==='audio'?await src(it.url):it.url;if(g!==gen)return;
-  au.loop=false;au.src=u;it.ready=false;if(it.kind==='pod'){const at=podPos()[it.id]||0,go=()=>{if(g!==gen)return;if(at&&Math.abs(au.currentTime-at)>3)au.currentTime=at;it.ready=true};au.addEventListener('loadedmetadata',go,{once:true})}if(it.kind==='radio'){radioLeft=it.secs;tick0=Date.now()}
+  au.loop=false;au.src=u;it.ready=false;if(it.kind==='pod'){podStart(it);const at=podPos()[it.id]||0,go=()=>{if(g!==gen)return;if(at&&Math.abs(au.currentTime-at)>3)au.currentTime=at;it.ready=true};au.addEventListener('loadedmetadata',go,{once:true})}if(it.kind==='radio'){radioLeft=it.secs;tick0=Date.now()}
   const ok=await playAu();if(g===gen&&!ok)broken(g)}
 let fails=0;
-function broken(g){if(g!==gen)return;const it=Q[qi];fails++;say(it.kind==='radio'?'The radio could not play here, so it moved on.':'“'+it.title+'” could not play here, so it moved on.');if(fails>Q.length+1)return finish('Nothing could play. Check your signal.');next()}
-const next=()=>{const it=Q[qi];/* end on the artist list and leave it on screen */if(it?.picks&&qi+1>=Q.length){gen++;playing=false;hushSpeech();au.pause();si=0;return ui()}if(it?.id&&it.kind==='audio'){const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-200))}qi+1<Q.length?load(qi+1):finish()};
+function broken(g){if(g!==gen)return;const it=Q[qi];it.bad=true;fails++;say(it.kind==='radio'?'The radio could not play here, so it moved on.':'“'+it.title+'” could not play here, so it moved on.');if(fails>Q.length+1)return finish('Nothing could play. Check your signal.');next()}
+const next=()=>{const it=Q[qi];if(it?.kind==='pod'&&!au.ended&&!it.bad)podSkip(it);/* end on the artist list and leave it on screen */if(it?.picks&&qi+1>=Q.length){gen++;playing=false;hushSpeech();au.pause();si=0;return ui()}if(it?.id&&it.kind==='audio'){const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-200))}qi+1<Q.length?load(qi+1):finish()};
 function finish(t){gen++;playing=false;hushSpeech();au.pause();$('player').hidden=true;$('mini').hidden=true;Q=[];qi=-1;wake?.release?.().catch(()=>{});wake=null;say(t||'That’s everything. Safe travels.');drawProg();if(trip)fill('podcasts')}
 au.onended=()=>{if(Q[qi]?.kind==='pod')podDone(Q[qi]);if(Q[qi]&&!tts(Q[qi])&&playing){fails=0;next()}};
 au.onerror=()=>{if(Q[qi]&&!tts(Q[qi])&&playing&&!starting)broken(gen)};
 au.onplaying=()=>{if(Q[qi]&&!tts(Q[qi])){playing=true;tick0=Date.now();ui()}};
 au.onpause=()=>{if(Q[qi]&&!tts(Q[qi])&&playing&&!au.ended&&!starting){playing=false;ui()}};
-let podT=0;au.ontimeupdate=()=>{const it=Q[qi];if(!it||tts(it))return;if(it.kind==='pod'&&it.ready&&!au.ended&&Math.abs(au.currentTime-podT)>5){podT=au.currentTime;podKeep(it,podT)}
+let podT=0;au.ontimeupdate=()=>{const it=Q[qi];if(!it||tts(it))return;if(it.kind==='pod'&&it.ready&&!au.ended&&Math.abs(au.currentTime-podT)>5){podT=au.currentTime;au.duration-podT<90?podDone(it):podKeep(it,podT)}
   if(it.kind==='radio'&&playing){const n=Date.now(),d=(n-tick0)/1000;if(d>=1){tick0=n;if(d<90)radioLeft-=d}if(radioLeft<=0&&!it.last){fails=0;return next()}}
   prog()};
 function toggle(){const it=Q[qi];if(!it)return;if(playing){playing=false;if(tts(it)){gen++;hushSpeech()}au.pause();ui()}
@@ -452,7 +459,7 @@ function ui(){const it=Q[qi];if(!it)return;const S=secById(it.sec);$('n-sec').te
   $('mini').textContent=(playing?'Playing: ':'Paused: ')+it.title;$('mini').hidden=!$('player').hidden;prog()}
 
 
-function skipSection(){const c=Q[qi]?.sec,i=Q.findIndex((x,k)=>k>qi&&x.sec!==c);if(i>0){fails=0;load(i)}}
+function skipSection(){const c=Q[qi]?.sec,i=Q.findIndex((x,k)=>k>qi&&x.sec!==c);if(i>0){if(Q[qi].kind==="pod")podSkip(Q[qi]);fails=0;load(i)}}
 
 /* ---------- CIP: read only. This page never writes to CIP or to your cloud copy. ---------- */
 const unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -571,8 +578,8 @@ $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let
   else if(v=g('mv')){const[i,d]=v.split(':'),o=ordered().map(s=>s.id),a=o.indexOf(i),b=a+ +d;[o[a],o[b]]=[o[b],o[a]];set.order=o;saveSet();drawProg()}};
 $('secs').onchange=e=>{const i=e.target.dataset.on;if(i){set.off=e.target.checked?set.off.filter(x=>x!==i):[...set.off,i];saveSet();drawProg()}};
 $('start').onclick=()=>begin(queue());$('pp').onclick=toggle;$('skip').onclick=()=>{fails=0;Q[qi]&&next()};$('prev').onclick=back;$('skipsec').onclick=skipSection;$('fwd').onclick=()=>{if(Q[qi]?.kind==='pod')au.currentTime=Math.min((au.duration||1e9)-1,au.currentTime+30)};
-$('secs').addEventListener('change',e=>{const p=e.target.dataset.pod;if(!p)return;e.stopImmediatePropagation();set.pods=shows.map(s=>s.id).filter(i=>i===p?e.target.checked:podOn().includes(i));saveSet();fill('podcasts')},true);
-$('secs').addEventListener('click',e=>{const k=e.target.closest('[data-done]')?.dataset.done;if(k==null)return;podDone(data.podcasts.items[k]);fill('podcasts')});
+$('secs').addEventListener('change',e=>{const p=e.target.dataset.pod;if(!p)return;e.stopImmediatePropagation();set.podsOff=podOff().filter(i=>i!==p);if(!e.target.checked)set.podsOff.push(p);saveSet();fill('podcasts')},true);
+$('secs').addEventListener('click',e=>{if(e.target.closest('[data-podback]')){ls.set('heard',ls.get('heard',[]).filter(x=>!String(x).startsWith('pod:')));ls.set('podskip',[]);return fill('podcasts')}const k=e.target.closest('[data-done]')?.dataset.done;if(k==null)return;podDone(data.podcasts.items[k]);fill('podcasts')});
 $('end').onclick=()=>finish('Stopped.');$('hide').onclick=()=>{$('player').hidden=true;ui()};$('mini').onclick=()=>{$('player').hidden=false;ui()};
 $('cq').oninput=drawCusts;$('f-unlock').onsubmit=e=>{e.preventDefault();if($('pw').value)unlock($('pw').value)};
 $('f-sync').onsubmit=async e=>{e.preventDefault();const c={url:syncUrl($('s-url').value),key:$('s-key').value.trim()};const mail=$('s-mail').value.trim(),p=$('s-pw').value,m=$('s-msg');

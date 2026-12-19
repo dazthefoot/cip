@@ -502,5 +502,459 @@
     }
    ]
   }
+ ],
+ "podcasts": [
+  {
+   "id": "leftlion",
+   "name": "LeftLion",
+   "about": "Nottingham people in music, film and nightlife",
+   "feed": "https://leftlion.co.uk/podcasts/leftlion-podcasts-nottingham/",
+   "eps": [
+    {
+     "t": "Night Creatures 9: Chloe Leak, promoter",
+     "d": "2026-09-03",
+     "s": 2800,
+     "u": "https://leftlion.co.uk/media/hyzbo0tl/night-creatures-episode-9-chloe-leak.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 19: Charity Shop Sue and Matt Chesney",
+     "d": "2026-07-10",
+     "s": 4147,
+     "u": "https://leftlion.co.uk/media/1v2aqbbo/leftlion-interviews-selina-mosinski.mp3"
+    },
+    {
+     "t": "Night Creatures 8: the Soul Buggin’ crew",
+     "d": "2026-06-15",
+     "s": 3416,
+     "u": "https://leftlion.co.uk/media/mq4jdl2y/night-creatures-episode-8-soul-buggin.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 18: ALT BLK ERA",
+     "d": "2026-05-22",
+     "s": 2126,
+     "u": "https://leftlion.co.uk/media/a5dlscqj/leftlion-interviews-alt-blk-era.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 17: Jim Baron of Crazy P",
+     "d": "2026-05-08",
+     "s": 3985,
+     "u": "https://leftlion.co.uk/media/xwxfdebh/leftlion-interviews-jim-baron.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 16: James Belshaw",
+     "d": "",
+     "s": 4269,
+     "u": "https://leftlion.co.uk/media/fqzdbidw/leftlion-interviews-james-belshaw.mp3"
+    },
+    {
+     "t": "Night Creatures 7: Parisa East",
+     "d": "2026-04-13",
+     "s": 3492,
+     "u": "https://leftlion.co.uk/media/3c5deplm/night-creatures-episode-7-parisa.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 15: Dave Rowntree of Blur",
+     "d": "2026-03-27",
+     "s": 2263,
+     "u": "https://leftlion.co.uk/media/tpzpf4my/leftlion-interviews-dave-rowntree.mp3"
+    },
+    {
+     "t": "Night Creatures 6: Oli Gibbons on Notts and rave culture",
+     "d": "2026-03-13",
+     "s": 4418,
+     "u": "https://leftlion.co.uk/media/q3dnbaxc/night-creatures-episode-6-oli-gibbons.mp3"
+    },
+    {
+     "t": "Night Creatures 5: Adam and Rob Perkins",
+     "d": "2026-02-13",
+     "s": 3444,
+     "u": "https://leftlion.co.uk/media/xp2hfejh/night-creatures-episode-5-pop-up-party-boho.mp3"
+    },
+    {
+     "t": "Night Creatures 4: Nate Coltrane",
+     "d": "2025-12-11",
+     "s": 2951,
+     "u": "https://leftlion.co.uk/media/ptvpsrmf/night-creatures-episode-4-mimm.mp3"
+    },
+    {
+     "t": "Night Creatures 3: Killer Jim",
+     "d": "2025-11-14",
+     "s": 3796,
+     "u": "https://leftlion.co.uk/media/lvej2eun/night-creatures-episode-3-killer-jim.mp3"
+    },
+    {
+     "t": "Night Creatures 2: Smokescreen Soundsystem",
+     "d": "2025-10-09",
+     "s": 3128,
+     "u": "https://leftlion.co.uk/media/l3xhe44j/night-creatures-episode-2-smokescreen-a.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 14: Hetain Patel",
+     "d": "2025-10-08",
+     "s": 3690,
+     "u": "https://leftlion.co.uk/media/cqopoqur/leftlion-interviews-hetain-patel.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 13: Adam Curtis",
+     "d": "2025-10-03",
+     "s": 4359,
+     "u": "https://leftlion.co.uk/media/3xfks3to/leftlion-interviews-adam-curtis.mp3"
+    },
+    {
+     "t": "Night Creatures 1: Felix Coulton",
+     "d": "2025-09-10",
+     "s": 3325,
+     "u": "https://leftlion.co.uk/media/xdklachw/night-creatures-episode-1a-felix-coulton.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 12: James Graham",
+     "d": "2025-08-22",
+     "s": 3792,
+     "u": "https://leftlion.co.uk/media/1yvm5n0q/leftlion-interviews-james-graham.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 11: LaQuarn Lewis",
+     "d": "2025-06-06",
+     "s": 3097,
+     "u": "https://leftlion.co.uk/media/rk2hd1p4/leftlion-interviews-laquarn.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 10: Matt Forde",
+     "d": "2025-05-09",
+     "s": 3133,
+     "u": "https://leftlion.co.uk/media/3qedy01o/leftlion-interviews-matt-forde.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 9: DJ Jonathan",
+     "d": "2025-03-28",
+     "s": 3934,
+     "u": "https://leftlion.co.uk/media/uncjevxq/leftlion-interviews-dj-jonathan.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 8: George Akins on Rock City",
+     "d": "2024-12-27",
+     "s": 5890,
+     "u": "https://leftlion.co.uk/media/3m4dzrsw/leftlion-live-george-akins.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 7: Chanel Cresswell",
+     "d": "2024-12-11",
+     "s": 4206,
+     "u": "https://leftlion.co.uk/media/wrfjcngn/leftlion-live-chanel-cresswell.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 6: Natalie Duncan",
+     "d": "2024-11-15",
+     "s": 4451,
+     "u": "https://leftlion.co.uk/media/2y5d0pkv/leftlion-live-natalie-duncan.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 5: Shane Meadows",
+     "d": "2024-10-18",
+     "s": 4964,
+     "u": "https://leftlion.co.uk/media/4m1a3o4z/leftlion-live-shane-meadows.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 4: Daudi Matsiko",
+     "d": "2024-10-15",
+     "s": 5338,
+     "u": "https://leftlion.co.uk/media/0yebazux/leftlion-live-daudi-matsiko-updated.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 3: Emily Catherine",
+     "d": "2024-08-13",
+     "s": 3258,
+     "u": "https://leftlion.co.uk/media/2bgft3kg/leftlion-live-emily-catherine.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 2: The Petebox",
+     "d": "2024-07-19",
+     "s": 4594,
+     "u": "https://leftlion.co.uk/media/p5dbsort/leftlion-live-the-petebox.mp3"
+    },
+    {
+     "t": "LeftLion Interviews 1: Graeme Park",
+     "d": "2024-07-11",
+     "s": 4873,
+     "u": "https://leftlion.co.uk/media/ik0duzik/leftlion-live-graeme-park.mp3"
+    }
+   ]
+  },
+  {
+   "id": "olde",
+   "name": "Ye Olde Guide",
+   "about": "Three parts on the history of Nottingham",
+   "feed": "",
+   "eps": [
+    {
+     "t": "Nottingham 1: Castle to courtroom",
+     "d": "2025-05-06",
+     "s": 2323,
+     "u": "https://www.buzzsprout.com/1569814/episodes/17094595-nottingham-part-1-castle-to-courtroom.mp3"
+    },
+    {
+     "t": "Nottingham 2: Lace and literature",
+     "d": "2025-05-19",
+     "s": 3104,
+     "u": "https://www.buzzsprout.com/1569814/episodes/17192689-nottingham-part-2-lace-literature.mp3"
+    },
+    {
+     "t": "Nottingham 3: Historic industrial buildings",
+     "d": "2025-06-04",
+     "s": 2564,
+     "u": "https://www.buzzsprout.com/1569814/episodes/17279082-nottingham-part-3-historic-industrial-urbanism.mp3"
+    }
+   ]
+  },
+  {
+   "id": "ra",
+   "name": "RA Exchange",
+   "about": "Long interviews with DJs and producers. New every week",
+   "feed": "https://feeds.acast.com/public/shows/raexchange",
+   "eps": [
+    {
+     "t": "Dave Angel and Akua",
+     "d": "2026-12-16",
+     "s": 4227,
+     "u": "https://sphinx.acast.com/p/open/s/68adcb4f19edea8a0a083a60/e/6b229fd1ccaa85c547f0c889/media.mp3"
+    },
+    {
+     "t": "Richie Hawtin",
+     "d": "2026-12-09",
+     "s": 3867,
+     "u": "https://sphinx.acast.com/p/open/s/68adcb4f19edea8a0a083a60/e/6b1929218d20e76836034232/media.mp3"
+    },
+    {
+     "t": "Pinch and Carré",
+     "d": "2026-12-02",
+     "s": 3181,
+     "u": "https://sphinx.acast.com/p/open/s/68adcb4f19edea8a0a083a60/e/6b101642999d920bf3b78b2c/media.mp3"
+    },
+    {
+     "t": "Sammy Virji",
+     "d": "2026-11-25",
+     "s": 2599,
+     "u": "https://sphinx.acast.com/p/open/s/68adcb4f19edea8a0a083a60/e/6b06f77fc23d4207677920b9/media.mp3"
+    }
+   ]
+  },
+  {
+   "id": "paddles",
+   "name": "Paddles Ready",
+   "about": "Dragon boat racing news and interviews",
+   "feed": "https://feeds.transistor.fm/paddles-ready",
+   "eps": [
+    {
+     "t": "23: That’s a wrap, 2026",
+     "d": "2026-12-17",
+     "s": 1255,
+     "u": "https://media.transistor.fm/33a997ee/4fb53ae1.mp3"
+    },
+    {
+     "t": "22: Team USA’s Tek Li",
+     "d": "2026-12-04",
+     "s": 4667,
+     "u": "https://media.transistor.fm/ac0ee4de/3e69c52b.mp3"
+    },
+    {
+     "t": "21: Big waves, big wins and Phil Clayton",
+     "d": "2026-11-20",
+     "s": 2881,
+     "u": "https://media.transistor.fm/a15c043e/3b7afc8f.mp3"
+    },
+    {
+     "t": "20: Paddle, post, propose",
+     "d": "2026-11-13",
+     "s": 2597,
+     "u": "https://media.transistor.fm/21a92e67/3bc3e851.mp3"
+    },
+    {
+     "t": "19: Hualien and beyond",
+     "d": "2026-10-23",
+     "s": 2419,
+     "u": "https://media.transistor.fm/b7d409c0/157ed039.mp3"
+    },
+    {
+     "t": "18: A salute to the real MVPs",
+     "d": "2026-10-09",
+     "s": 1652,
+     "u": "https://media.transistor.fm/e14432f3/45df360a.mp3"
+    },
+    {
+     "t": "17: Scott Sharples and the World Paddle Games",
+     "d": "2026-09-25",
+     "s": 3529,
+     "u": "https://media.transistor.fm/fc9d92bd/cf460672.mp3"
+    },
+    {
+     "t": "16: Dragon boating’s missing generation",
+     "d": "2026-09-11",
+     "s": 1247,
+     "u": "https://media.transistor.fm/503b6267/a531efaf.mp3"
+    },
+    {
+     "t": "12: Does dragon boating even need the Olympics?",
+     "d": "2026-07-17",
+     "s": 2345,
+     "u": "https://media.transistor.fm/cd6bd631/400f7a44.mp3"
+    },
+    {
+     "t": "10: Mike Haslam, the man who built modern dragon boating",
+     "d": "2026-06-19",
+     "s": 3915,
+     "u": "https://media.transistor.fm/4f66f7a3/fa83bd14.mp3"
+    },
+    {
+     "t": "8: The perfect dragon boat start",
+     "d": "2026-06-05",
+     "s": 1584,
+     "u": "https://media.transistor.fm/388a8e4c/daf49391.mp3"
+    },
+    {
+     "t": "3: The power of dragon boating, with Meri Gibson",
+     "d": "2026-05-01",
+     "s": 3222,
+     "u": "https://media.transistor.fm/e1dbef86/44049b95.mp3"
+    }
+   ]
+  },
+  {
+   "id": "print",
+   "name": "Print Monthly",
+   "about": "UK print industry news",
+   "feed": "https://feeds.acast.com/public/shows/print-monthly",
+   "eps": [
+    {
+     "t": "Recapping The Print Show",
+     "d": "2026-10-12",
+     "s": 2067,
+     "u": "https://sphinx.acast.com/p/open/s/69aeddbac779aec506473126/e/6accb4b47ce338e8cd7589ac/media.mp3"
+    },
+    {
+     "t": "Opening day at The Print Show",
+     "d": "2026-09-29",
+     "s": 979,
+     "u": "https://sphinx.acast.com/p/open/s/69aeddbac779aec506473126/e/6abbe99c58bacc11cb426b0a/media.mp3"
+    },
+    {
+     "t": "Ink supply warning, and new investment at Bakers",
+     "d": "2026-09-23",
+     "s": 2421,
+     "u": "https://sphinx.acast.com/p/open/s/69aeddbac779aec506473126/e/6ab3b3bcab3a09576e8aa7dc/media.mp3"
+    },
+    {
+     "t": "Print.com and ChatGPT, Xerox and Xeikon",
+     "d": "2026-09-15",
+     "s": 2280,
+     "u": "https://sphinx.acast.com/p/open/s/69aeddbac779aec506473126/e/6aa949928a1508074d0b296b/media.mp3"
+    },
+    {
+     "t": "Made Smarter and Print Tomorrow",
+     "d": "2026-08-18",
+     "s": 2334,
+     "u": "https://sphinx.acast.com/p/open/s/69aeddbac779aec506473126/e/6a8429a83c90594060a3ca83/media.mp3"
+    },
+    {
+     "t": "Heidelberg and Manroland, and print’s Rising Stars",
+     "d": "2026-07-28",
+     "s": 1701,
+     "u": "https://sphinx.acast.com/p/open/s/69aeddbac779aec506473126/e/6a730057f75191d0fae2dcb1/media.mp3"
+    }
+   ]
+  },
+  {
+   "id": "gamut",
+   "name": "GAMUT",
+   "about": "Colour measurement and Pantone. A technical one from 2020",
+   "feed": "",
+   "eps": [
+    {
+     "t": "71: How Pantone Formula Guides are made",
+     "d": "2020-10-13",
+     "s": 3014,
+     "u": "https://www.buzzsprout.com/256743/episodes/5877886-71-how-pantone-formula-guides-are-made-and-how-to-use-them.mp3"
+    },
+    {
+     "t": "62: Raising the bar in colour measurement",
+     "d": "2020-06-02",
+     "s": 1800,
+     "u": "https://www.buzzsprout.com/256743/episodes/4021016-62-raising-the-bar-in-color-measurement.mp3"
+    },
+    {
+     "t": "69: The future of colour, part one",
+     "d": "2020-09-15",
+     "s": 3197,
+     "u": "https://www.buzzsprout.com/256743/episodes/5453641-69-discovering-the-future-of-color-part-one.mp3"
+    },
+    {
+     "t": "70: The future of colour, part two",
+     "d": "2020-09-29",
+     "s": 1410,
+     "u": "https://www.buzzsprout.com/256743/episodes/5661031-70-discovering-the-future-of-color-part-two.mp3"
+    },
+    {
+     "t": "65: The color genius of ColorLogic",
+     "d": "2020-07-07",
+     "s": 2467,
+     "u": "https://www.buzzsprout.com/256743/episodes/4473581-65-the-color-genius-of-colorlogic.mp3"
+    }
+   ]
+  },
+  {
+   "id": "homeless",
+   "name": "Homelessness Matters",
+   "about": "People helped by Emmaus tell their stories. Some strong language",
+   "feed": "",
+   "eps": [
+    {
+     "t": "Amy’s story",
+     "d": "2022-06-01",
+     "s": 649,
+     "u": "https://www.buzzsprout.com/1993174/episodes/10875110-season-1-ep-1-amy-s-story.mp3"
+    },
+    {
+     "t": "Phil’s story",
+     "d": "2022-07-17",
+     "s": 1200,
+     "u": "https://www.buzzsprout.com/1993174/episodes/10973361-season-1-ep-2-phil-s-story.mp3"
+    },
+    {
+     "t": "Anthony’s story",
+     "d": "2022-08-08",
+     "s": 1366,
+     "u": "https://www.buzzsprout.com/1993174/episodes/11098612-season-1-ep-3-anthony-s-story.mp3"
+    },
+    {
+     "t": "Tony’s story",
+     "d": "2022-09-20",
+     "s": 1572,
+     "u": "https://www.buzzsprout.com/1993174/episodes/11228465-season-1-ep-4-tony-s-story.mp3"
+    },
+    {
+     "t": "Beckie’s story",
+     "d": "2022-10-06",
+     "s": 1495,
+     "u": "https://www.buzzsprout.com/1993174/episodes/11309465-season-1-ep-5-beckie-s-story.mp3"
+    },
+    {
+     "t": "Why does homelessness happen?",
+     "d": "2023-10-09",
+     "s": 1478,
+     "u": "https://www.buzzsprout.com/1993174/episodes/13741665-season-2-ep-1-why-does-homelessness-happen.mp3"
+    },
+    {
+     "t": "Mental health and homelessness",
+     "d": "2023-11-21",
+     "s": 1737,
+     "u": "https://www.buzzsprout.com/1993174/episodes/13984087-season-2-ep-5-mental-health-and-homelessness.mp3"
+    },
+    {
+     "t": "Transforming homelessness support",
+     "d": "2023-12-05",
+     "s": 1825,
+     "u": "https://www.buzzsprout.com/1993174/episodes/14047997-season-2-ep-6-transforming-homelessness-support.mp3"
+    }
+   ]
+  }
  ]
 }

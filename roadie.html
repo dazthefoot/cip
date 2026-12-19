@@ -112,6 +112,8 @@ label{display:block;font-weight:700;margin:16px 0 6px}a{color:#0047d6}
   <label for="station">Radio at the end of the journey</label><select id="station"></select>
   <label for="gkey">Guardian news key (optional)</label><input id="gkey" autocapitalize="off" autocomplete="off" spellcheck="false">
   <p class="small soft" style="margin-top:6px">News uses the Guardian’s shared test key, which can run out. A free key of your own is more reliable: <a href="https://open-platform.theguardian.com/access/" target="_blank" rel="noopener">get one here</a>.</p>
+  <h2 style="margin:28px 0 4px">My interests</h2><p class="soft small">Roadie picks a different one each day for your specialist subject.</p><div id="ints"></div>
+  <form id="f-int"><label for="int">Add an interest</label><input id="int" autocomplete="off" maxlength="60" placeholder="Such as fly fishing"><button class="full" style="margin-top:10px">Add</button></form><p id="int-msg" role="status" style="margin-top:10px"></p>
   <h2 style="margin:28px 0 8px">Stories for no signal</h2><p class="soft" id="offline"></p><button id="save" class="full" style="margin-top:10px">Save stories on this phone</button>
   <h2 style="margin:28px 0 8px">CIP link</h2><p id="set-cip" class="soft"></p><button id="forget" class="full" style="margin-top:10px">Remove CIP data from this app</button>
 </section>
@@ -306,9 +308,25 @@ async function music(){await feedsReady;if(!gigs)throw 0;const L=gigMusic();if(!
   const R=STATIONS.find(x=>x.id===set.radio);if(R)o.push({kind:'radio',title:R.name,sub:R.about,url:R.url,secs:600,last:true});return o}
 const picksHtml=L=>L.map(x=>`<div class="pick"><h2>${esc(x.name)}</h2><p class="small soft">${esc(cap1(dayName(x.date)))}, ${esc(x.venue)}</p><div class="row">${linksHtml(x.links)}</div></div>`).join('');
 
-const SECS=[{id:'news',name:()=>'Today’s news',run:news},{id:'weather',name:()=>'Weather',run:weather},{id:'gigs',name:()=>'Nottingham gigs',run:gigNight},{id:'work',name:()=>'My work'},{id:'way',name:()=>'On the way',run:onTheWay},{id:'place',name:()=>trip?'About '+trip.name:'The place',run:place},{id:'stories',name:()=>'Stories',run:tales},{id:'music',name:()=>'Music from the gigs',run:music}];
+/* joke of the day and specialist subject. Both change by date, from a file beside this page on GitHub. */
+const extras=()=>feed('extras','roadie-data.json');
+const dayNo=x=>Math.max(0,Math.round((today0()-toDate(x.start))/864e5));
+async function joke(){const x=await extras();if(!x?.jokes?.length)throw 0;const[a,b]=x.jokes[dayNo(x)%x.jokes.length];return[it('Joke of the day','',['Here is your joke of the day.',a,b])]}
+const CORE=[{name:'Dragon boating',page:'Dragon boat'},{name:'Lithographic printing',page:'Lithography'},{name:'Spectrophotometry',page:'Spectrophotometry'},{name:'Homeless support',page:'Homelessness in the United Kingdom'}];
+const interests=()=>Array.isArray(set.interests)?set.interests:CORE;
+const SKIP=/^(see also|references|notes|further reading|external links|bibliography|sources|gallery|footnotes|citations)/i;
+async function wikiPiece(x,n){const j=await wiki({titles:x.page,redirects:1,prop:'extracts',explaintext:1,exsectionformat:'wiki'}),p=j.query?.pages?.[0];if(!p?.extract)throw 0;
+  const S=parts(p.extract).filter(s=>!SKIP.test(s.h)).map(s=>({h:s.h,p:spread(s.subs,9)})).filter(s=>s.p.join(' ').split(' ').length>50);if(!S.length)throw 0;const s=S[n%S.length];
+  return it(x.name+(s.h?': '+s.h:''),'From Wikipedia',[`Today’s specialist subject is ${clean(x.name)}.`,...s.p],[{label:'Read more',url:'https://en.wikipedia.org/?curid='+p.pageid}])}
+async function subject(){const x=await extras()||{start:iso(new Date()),subjects:[]},I=interests();if(!I.length)throw 0;const d=dayNo(x),me=I[d%I.length],turn=Math.floor(d/I.length),own=n=>(x.subjects||[]).filter(s=>s.subject===n);
+  const card=(s,today)=>it(s.title,s.subject,[`${today?'Today’s specialist subject is':'Specialist subject:'} ${s.subject}. ${s.title}.`,...s.paras],(s.sources||[]).slice(0,3).map(l=>({label:'Source: '+l.label,url:l.url})));
+  /* written stories first, then sections of the Wikipedia page, then round again */
+  const mine=own(me.name),k=turn%(mine.length+6);let a;if(k<mine.length)a=card(mine[k],true);else try{a=await wikiPiece(me,k-mine.length)}catch{if(!mine.length)throw 0;a=card(mine[k%mine.length],true)}
+  return[a,...I.filter(i=>i!==me).map(i=>{const o=own(i.name);return o.length?Object.assign(card(o[turn%o.length]),{quiet:true}):null}).filter(Boolean)]}
+
+const SECS=[{id:'news',name:()=>'Today’s news',run:news},{id:'weather',name:()=>'Weather',run:weather},{id:'joke',name:()=>'Joke of the day',run:joke},{id:'gigs',name:()=>'Nottingham gigs',run:gigNight},{id:'work',name:()=>'My work'},{id:'way',name:()=>'On the way',run:onTheWay},{id:'place',name:()=>trip?'About '+trip.name:'The place',run:place},{id:'subject',name:()=>'Specialist subject',run:subject},{id:'stories',name:()=>'Stories',run:tales},{id:'music',name:()=>'Music from the gigs',run:music}];
 const secById=i=>SECS.find(s=>s.id===i),ordered=()=>{const o=set.order.filter(secById);SECS.forEach((s,i)=>{if(!o.includes(s.id)){const p=i?o.indexOf(SECS[i-1].id):-1;o.splice(p+1,0,s.id)}});return o.map(secById)};
-const isOn=i=>!set.off.includes(i),FAIL={news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',way:'No places found along the way',place:'Nothing found about this place',stories:'Stories could not load',music:'No artists with music links found'};
+const isOn=i=>!set.off.includes(i),FAIL={joke:'The joke could not load',subject:'Nothing found. Add an interest in Setup',news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',way:'No places found along the way',place:'Nothing found about this place',stories:'Stories could not load',music:'No artists with music links found'};
 let run=0,openSec='';
 async function fill(id){const s=secById(id),g=run;data[id]=null;drawProg();let r;try{const items=await s.run();r=items?.length?{items}:{error:FAIL[id]}}catch{r={error:FAIL[id]}}if(g!==run)return;data[id]=r;for(const x of r.items||[]){x.sec=id;if(!x.show)x.kind||='speech'}drawProg()}
 function build(){run++;openSec='';for(const s of SECS)if(s.run)fill(s.id);if(customers)makeWork();view('prog')}
@@ -342,10 +360,10 @@ async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEnco
 async function azSay(text){const a=az();
   /* the free tier allows 20 requests a minute */
   for(;;){const n=Date.now();calls=calls.filter(t=>n-t<60000);if(calls.length<18)break;await pause(60000-(n-calls[0])+50)}calls.push(Date.now());
-  const x=text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),p=+set.rate||1;
+  const x=text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';').replace(/\n/g,"<break time='450ms'/>"),p=+set.rate||1;
   const r=await fetch(`https://${a.region}.tts.speech.microsoft.com/cognitiveservices/v1`,{method:'POST',headers:{'Ocp-Apim-Subscription-Key':a.key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:`<speak version='1.0' xml:lang='en-GB'><voice name='${a.voice}'>${p===1?x:`<prosody rate='${Math.round((p-1)*100)}%'>${x}</prosody>`}</voice></speak>`,signal:AbortSignal.timeout(25000)});
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-  const b=await r.blob();if(!b.size)throw new Error('empty');ls.set('used',{m:month(),n:used()+text.length});return b.type.startsWith('audio')?b:new Blob([b],{type:'audio/mpeg'})}
+  const b=await r.blob();if(!b.size)throw new Error('empty');ls.set('used',{m:month(),n:used()+x.length});return b.type.startsWith('audio')?b:new Blob([b],{type:'audio/mpeg'})}
 function voiceFile(it){const a=az(),text=it.parts.join('\n');const k=[a.voice,set.rate,text].join('|');
   if(!azMem.has(k)){const job=(async()=>{const id='tts:'+await hash(k);/* customer items are never stored, only held while the app is open */
       if(!it.work){const c=await kv.get(id);if(c?.b)return c.b}
@@ -524,7 +542,7 @@ $('f-ask').onsubmit=async e=>{e.preventDefault();const q=$('where').value.trim()
 document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]')&&playing)toggle()});
 let seen='ask',was='ask';
 function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
-  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawWork();drawSaved()}}
+  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawWork();drawSaved()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)view(b.dataset.to)});
 $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let v;
   if(v=g('open')){if(v==='work'&&!customers)return view('work');openSec=openSec===v?'':v;drawProg()}
@@ -548,6 +566,13 @@ $('refresh').onclick=async()=>{if(demo||!ls.get('sync',null))return say('Connect
 $('w-open').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&customers){const c=customers.find(x=>x.id===b.dataset.c);cur=cur===c?null:c;makeWork();drawWork()}});
 $('voice').onchange=e=>{set.voice=e.target.value;saveSet()};$('rate').onchange=e=>{set.rate=+e.target.value;saveSet()};$('station').onchange=e=>{set.radio=e.target.value;saveSet();if(trip)fill('music')};
 $('gkey').onchange=e=>{set.gkey=e.target.value.trim();saveSet();if(trip)fill('news')};
+function drawInts(){$('ints').innerHTML=interests().map((x,i)=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3>${esc(x.name)}</h3><button data-int="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`).join('')||'<p class="soft">No interests yet.</p>'}
+const keepInts=l=>{set.interests=l;saveSet();drawInts();if(trip)fill('subject')};
+$('ints').onclick=e=>{const b=e.target.closest('[data-int]');if(b)keepInts(interests().filter((_,i)=>i!==+b.dataset.int))};
+$('f-int').onsubmit=async e=>{e.preventDefault();const n=$('int').value.trim(),m=$('int-msg');if(!n)return;if(interests().some(x=>norm(x.name)===norm(n)))return m.textContent='That one is already on your list.';
+  const c=CORE.find(x=>norm(x.name)===norm(n));if(c){$('int').value='';m.textContent='Added.';return keepInts([...interests(),c])}
+  m.textContent='Looking it up';try{const j=await wiki({generator:'search',gsrsearch:n,gsrlimit:5,prop:'pageprops',ppprop:'disambiguation'}),p=(j.query?.pages||[]).sort((a,b)=>a.index-b.index).find(x=>!x.pageprops);if(!p)return m.textContent='Nothing found for that. Try different words.';
+    $('int').value='';m.textContent=`Added. Roadie will read from the Wikipedia page “${p.title}”.`;keepInts([...interests(),{name:n[0].toUpperCase()+n.slice(1),page:p.title}])}catch{m.textContent='Could not look that up. Check your signal and try again.'}};
 $('az-save').onclick=async()=>{if(playing)return say('Pause your journey first.');const o=az()||{},key=$('az-key').value.trim()||o.key,m=$('az-msg');if(!key)return m.textContent='Paste your key first.';
   const n={key,region:$('az-region').value,voice:$('az-voice').value,work:$('az-work').checked};au.loop=true;au.src=HUSH;au.play().catch(()=>{});ls.set('azure',n);azOut='';m.textContent='Testing';
   try{const b=await azSay('Good morning Darren. This is how Roadie will sound on the road.');if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(b);au.loop=false;au.src=objUrl;await au.play();drawAz();m.textContent='It works. Roadie will use this voice from now on.'}

@@ -45,7 +45,7 @@ label{display:block;font-weight:700;margin:16px 0 6px}a{color:#0047d6}
 #mini{position:fixed;left:18px;right:18px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:2;background:var(--sun);max-width:604px;margin:auto;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #player{position:fixed;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
 #now{flex:1;overflow:auto;margin:14px 0}#n-sec{display:inline-block;background:var(--sun);border-radius:8px;padding:4px 12px;font-weight:800}
-#n-t{font-size:clamp(28px,8.4vw,42px);margin-top:14px;overflow-wrap:anywhere}#n-s{margin-top:10px;font-size:19px}#n-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#n-t{font-size:clamp(28px,8.4vw,42px);margin-top:14px;overflow-wrap:anywhere}#n-s{margin-top:10px;font-size:19px}#n-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pick{width:100%;border-top:2px solid var(--line);padding:14px 0}.pick .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#n-l .pick a{min-height:60px;padding:10px 20px;font-size:19px;background:var(--sun)}
 .bar{height:8px;background:#e5e5e5;border-radius:4px;margin:8px 0 14px}.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:4px}
 #next{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px}
 .ctl{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}.ctl button{min-height:112px;font-size:22px;border-radius:18px;padding:6px}.ctl #pp{background:var(--sun);font-size:30px;font-weight:800}
@@ -109,7 +109,7 @@ label{display:block;font-weight:700;margin:16px 0 6px}a{color:#0047d6}
   <button id="az-save" class="main" style="margin-top:14px">Save and test</button><p id="az-msg" role="status" style="margin-top:10px"></p>
   <button id="az-off" class="full" style="margin-top:8px">Remove the key</button>
   <h2 style="margin:28px 0 0">Radio and news</h2>
-  <label for="station">Radio</label><select id="station"></select>
+  <label for="station">Radio at the end of the journey</label><select id="station"></select>
   <label for="gkey">Guardian news key (optional)</label><input id="gkey" autocapitalize="off" autocomplete="off" spellcheck="false">
   <p class="small soft" style="margin-top:6px">News uses the Guardian’s shared test key, which can run out. A free key of your own is more reliable: <a href="https://open-platform.theguardian.com/access/" target="_blank" rel="noopener">get one here</a>.</p>
   <h2 style="margin:28px 0 8px">Stories for no signal</h2><p class="soft" id="offline"></p><button id="save" class="full" style="margin-top:10px">Save stories on this phone</button>
@@ -132,7 +132,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ls={get(k,d){try{const v=localStorage.getItem('roadie.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('roadie.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('roadie.'+k)}catch{}}};
 const NOTTS='https://nottsgigs.inkroomsolutions.com/',WOH='https://woh.inkroomsolutions.com/';
 
-const set=Object.assign({station:'nts1',voice:'',rate:1,off:[],order:[],gkey:''},ls.get('set',{}));
+const set=Object.assign({radio:'',voice:'',rate:1,off:[],order:[],gkey:''},ls.get('set',{}));
 const saveSet=()=>ls.set('set',set);
 let msgT;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,5000)};
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -288,32 +288,46 @@ async function place(){
   const N=S.flatMap(s=>/notable|famous|people from|residents/i.test(s.h)?s.subs:s.subs.filter(x=>/notable|famous|people from|residents/i.test(x.h))),q=sents(tidy(N.map(x=>x.t).join(' '))).slice(0,[3,5,8][k]);if(q.length)out.push(it('Well-known people','Names linked to '+nm,[`Some well-known people linked to ${nm}.`,...q],more));
   return out}
 
-/* 7. stories and radio for the rest of the drive */
-async function music(){await feedsReady;const heard=new Set(ls.get('heard',[])),A=stories.filter(s=>s.app==='notts'),B=stories.filter(s=>s.app==='woh'),m=[];while(A.length||B.length){if(A.length)m.push(A.shift());if(B.length)m.push(B.shift())}
-  m.sort((x,y)=>heard.has(x.id)-heard.has(y.id));const R=STATIONS.find(s=>s.id===set.station),o=m.map(s=>({kind:'audio',id:s.id,title:s.name,sub:s.line,url:s.url,secs:s.secs}));
-  if(R)o.push({kind:'radio',title:R.name,sub:R.about,url:R.url,secs:600,last:true});if(!o.length)throw 0;return o}
+/* 7. the narrated stories from both gig apps */
+async function tales(){await feedsReady;const heard=new Set(ls.get('heard',[])),A=stories.filter(s=>s.app==='notts'),B=stories.filter(s=>s.app==='woh'),m=[];while(A.length||B.length){if(A.length)m.push(A.shift());if(B.length)m.push(B.shift())}
+  m.sort((x,y)=>heard.has(x.id)-heard.has(y.id));if(!m.length)throw 0;return m.map(s=>({kind:'audio',id:s.id,title:s.name,sub:s.line,url:s.url,secs:s.secs}))}
 
-const SECS=[{id:'news',name:()=>'Today’s news',run:news},{id:'weather',name:()=>'Weather',run:weather},{id:'gigs',name:()=>'Nottingham gigs',run:gigNight},{id:'work',name:()=>'My work'},{id:'way',name:()=>'On the way',run:onTheWay},{id:'place',name:()=>trip?'About '+trip.name:'The place',run:place},{id:'music',name:()=>'Stories and radio',run:music}];
-const secById=i=>SECS.find(s=>s.id===i),ordered=()=>{const o=set.order.filter(secById);return[...o,...SECS.map(s=>s.id).filter(i=>!o.includes(i))].map(secById)};
-const isOn=i=>!set.off.includes(i),FAIL={news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',way:'No places found along the way',place:'Nothing found about this place',music:'Stories could not load'};
+/* 8. music by artists in the gig guide: tonight first, then the next dates. Each artist once. */
+function gigMusic(){const t=iso(new Date()),by=new Map();
+  for(const g of(gigs.gigs||[]).filter(g=>g.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'))){
+    if(by.size>=8&&g.date>t)break;
+    const after=g.artist.split(':').slice(1).join(':'),lead=after&&after.split(',').some(x=>actLinks(x).length)?after:g.artist;
+    for(const n of[...lead.split(/,\s*/),...(g.support||'').split(/,\s*/)].map(x=>x.trim()).filter(Boolean)){const l=actLinks(n);if(!l.length)continue;const k=l[0].url,h=by.get(k);if(h){if(h.date===g.date&&n.length<h.name.length)h.name=n;continue}if(by.size>=12)break;by.set(k,{name:n,venue:g.venue,date:g.date,links:l})}}
+  return[...by.values()]}
+const cap1=x=>x[0].toUpperCase()+x.slice(1),dayName=d=>d===iso(new Date())?'tonight':sayDate(toDate(d));
+async function music(){await feedsReady;if(!gigs)throw 0;const L=gigMusic();if(!L.length)throw 0;const days=[...new Set(L.map(x=>x.date))];
+  const p=it('Music from the gigs','Tap an artist to listen. Only do this when you are parked.',['That is all the talking. Here are some artists from the gig guide to listen to.',...days.map(d=>cap1(dayName(d))+': '+join(L.filter(x=>x.date===d).map(x=>clean(x.name)+' at '+clean(x.venue)))),'Pick one when you are parked, or ask Siri to play them.']);
+  p.picks=L;p.onlyPlay=true;const o=[p,...L.map(x=>({title:x.name,sub:`${cap1(dayName(x.date))}, ${x.venue}`,links:x.links,quiet:true,show:true}))];
+  const R=STATIONS.find(x=>x.id===set.radio);if(R)o.push({kind:'radio',title:R.name,sub:R.about,url:R.url,secs:600,last:true});return o}
+const picksHtml=L=>L.map(x=>`<div class="pick"><h2>${esc(x.name)}</h2><p class="small soft">${esc(cap1(dayName(x.date)))}, ${esc(x.venue)}</p><div class="row">${linksHtml(x.links)}</div></div>`).join('');
+
+const SECS=[{id:'news',name:()=>'Today’s news',run:news},{id:'weather',name:()=>'Weather',run:weather},{id:'gigs',name:()=>'Nottingham gigs',run:gigNight},{id:'work',name:()=>'My work'},{id:'way',name:()=>'On the way',run:onTheWay},{id:'place',name:()=>trip?'About '+trip.name:'The place',run:place},{id:'stories',name:()=>'Stories',run:tales},{id:'music',name:()=>'Music from the gigs',run:music}];
+const secById=i=>SECS.find(s=>s.id===i),ordered=()=>{const o=set.order.filter(secById);SECS.forEach((s,i)=>{if(!o.includes(s.id)){const p=i?o.indexOf(SECS[i-1].id):-1;o.splice(p+1,0,s.id)}});return o.map(secById)};
+const isOn=i=>!set.off.includes(i),FAIL={news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',way:'No places found along the way',place:'Nothing found about this place',stories:'Stories could not load',music:'No artists with music links found'};
 let run=0,openSec='';
-async function fill(id){const s=secById(id),g=run;data[id]=null;drawProg();let r;try{const items=await s.run();r=items?.length?{items}:{error:FAIL[id]}}catch{r={error:FAIL[id]}}if(g!==run)return;data[id]=r;for(const x of r.items||[]){x.sec=id;x.kind||='speech'}drawProg()}
+async function fill(id){const s=secById(id),g=run;data[id]=null;drawProg();let r;try{const items=await s.run();r=items?.length?{items}:{error:FAIL[id]}}catch{r={error:FAIL[id]}}if(g!==run)return;data[id]=r;for(const x of r.items||[]){x.sec=id;if(!x.show)x.kind||='speech'}drawProg()}
 function build(){run++;openSec='';for(const s of SECS)if(s.run)fill(s.id);if(customers)makeWork();view('prog')}
 const secsIt=x=>x.kind==='speech'?secsOf(x.parts):x.last?0:x.secs,queueOf=id=>(data[id]?.items||[]).filter(x=>!x.quiet);
-/* weave radio between stories so the last stretch is a mix of both */
-function weave(q){const R=q.find(x=>x.kind==='radio'),a=q.filter(x=>x.kind==='audio');if(!R||!a.length)return q;const talk=ordered().filter(s=>isOn(s.id)&&s.id!=='music').flatMap(s=>queueOf(s.id)).reduce((n,x)=>n+secsIt(x),0);let left=mins*60-talk;const o=[];for(let i=0;i<a.length&&left>0;i+=2){const g=a.slice(i,i+2);o.push(...g);left-=g.reduce((n,x)=>n+x.secs,0);const end=i+2>=a.length||left<=600;o.push({...R,secs:600,last:end});if(end)break;left-=600}return o.length?o:[R]}
-function queue(from){const q=[];for(const s of ordered()){if(!isOn(s.id))continue;let l=queueOf(s.id);if(s.id==='music')l=weave(l);q.push(...l)}return q}
+const TALK=s=>isOn(s.id)&&s.id!=='stories'&&s.id!=='music',talkSecs=()=>ordered().filter(TALK).flatMap(s=>queueOf(s.id)).reduce((n,x)=>n+secsIt(x),0);
+/* stories fill whatever time the talking leaves */
+function fit(q){let left=mins*60-talkSecs();const o=[];for(const x of q){if(left<=0)break;o.push(x);left-=x.secs}return o}
+function queue(from){const q=[];for(const s of ordered()){if(!isOn(s.id))continue;let l=queueOf(s.id);if(s.id==='stories')l=fit(l);q.push(...l)}return q}
 function drawProg(){
   if(!trip)return;$('p-t').textContent='Nottingham to '+trip.name;
-  const busy=SECS.some(s=>s.run&&isOn(s.id)&&data[s.id]===null),talk=ordered().filter(s=>isOn(s.id)&&s.id!=='music').flatMap(s=>queueOf(s.id)).reduce((n,x)=>n+secsIt(x),0);
-  $('p-s').textContent=hm(mins)+' drive. '+(busy?'Getting everything ready.':talk?`About ${mm(talk)} of talk${talk>mins*60?', which is longer than your drive':isOn('music')?', then stories and radio':''}.`:'');
+  const busy=SECS.some(s=>s.run&&isOn(s.id)&&data[s.id]===null),talk=talkSecs(),tail=[isOn('stories')&&fit(queueOf('stories')).length?'stories':'',isOn('music')?'music to pick from':''].filter(Boolean);
+  $('p-s').textContent=hm(mins)+' drive. '+(busy?'Getting everything ready.':talk?`About ${mm(talk)} of talk${talk>mins*60?', which is longer than your drive':tail.length?', then '+join(tail):''}.`:'');
   $('start').disabled=busy||!queue().length;$('start').textContent=busy?'Getting ready':'Play my journey';
   const O=ordered();$('secs').innerHTML=O.map((s,i)=>{const d=data[s.id],on=isOn(s.id),op=openSec===s.id,n=queueOf(s.id);
-    const line=s.id==='work'&&!customers?'Locked. Tap to open CIP':d===null||d===undefined?(s.run?'Loading':'Nothing to read'):d.error||(s.id==='music'?'Plays until you arrive':`${mm(n.reduce((a,x)=>a+secsIt(x),0))}: ${n.slice(0,3).map(x=>x.title).join(', ')}`);
+    const line=s.id==='work'&&!customers?'Locked. Tap to open CIP':d===null||d===undefined?(s.run?'Loading':'Nothing to read'):d.error||(s.id==='music'?d.items.filter(x=>x.show).map(x=>x.title).join(', '):s.id==='stories'?(n.length?`${fit(n).length} of ${n.length}, to fill the rest of the drive`:''):`${mm(n.reduce((a,x)=>a+secsIt(x),0))}: ${n.slice(0,3).map(x=>x.title).join(', ')}`);
     return `<div class="sec ${on?'':'off'}"><div class="hd"><button class="op" data-open="${s.id}" aria-expanded="${op}"><i>${i+1}</i><div><h2>${esc(s.name())}</h2><small>${esc(line.length>90?line.slice(0,88)+'…':line)}</small></div></button><input type="checkbox" class="sw" data-on="${s.id}" aria-label="Include ${esc(s.name())}" ${on?'checked':''}></div>${op?secBody(s,d,i,O.length):''}</div>`}).join('')}
 function secBody(s,d,i,n){
   const t=`<div class="tools">${i?`<button data-mv="${s.id}:-1">Move up</button>`:''}${i<n-1?`<button data-mv="${s.id}:1">Move down</button>`:''}${s.id==='work'?'<button data-to="work">Choose customer</button>':''}${d?.error?`<button data-retry="${s.id}">Try again</button>`:''}</div>`;
-  const L=(d?.items||[]).map((x,k)=>x.onlyPlay?'':`<div class="item"><h3>${esc(x.title)}</h3>${x.sub?`<p class="small soft" style="margin-top:2px">${esc(x.sub)}</p>`:''}${x.parts?x.parts.map(p=>`<p>${esc(p)}</p>`).join(''):''}<div class="row"><button class="play" data-play="${s.id}:${k}">Play ${x.kind==='radio'?'radio':'this'}</button>${linksHtml(x.links)}</div></div>`).join('');
+  const L=(d?.items||[]).map((x,k)=>x.onlyPlay?'':`<div class="item"><h3>${esc(x.title)}</h3>${x.sub?`<p class="small soft" style="margin-top:2px">${esc(x.sub)}</p>`:''}${x.parts?x.parts.map(p=>`<p>${esc(p)}</p>`).join(''):''}<div class="row">${x.show?'':`<button class="play" data-play="${s.id}:${k}">Play ${x.kind==='radio'?'radio':'this'}</button>`}${linksHtml(x.links)}</div></div>`).join('');
   return `<div class="body">${t}<div style="margin-top:12px">${L}</div></div>`}
 function playOne(id,k){const l=data[id].items,x=l[k];/* play this, then carry on down the list */const q=queue(),at=q.indexOf(x);begin(at>=0?q.slice(at):[x,...q.filter(y=>y.sec!==id&&ordered().findIndex(s=>s.id===y.sec)>ordered().findIndex(s=>s.id===id))])}
 
@@ -373,7 +387,7 @@ async function load(i,first){
   const ok=await playAu();if(g===gen&&!ok)broken(g)}
 let fails=0;
 function broken(g){if(g!==gen)return;const it=Q[qi];fails++;say(it.kind==='radio'?'The radio could not play here, so it moved on.':'“'+it.title+'” could not play here, so it moved on.');if(fails>Q.length+1)return finish('Nothing could play. Check your signal.');next()}
-const next=()=>{const it=Q[qi];if(it?.id&&it.kind==='audio'){const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-200))}qi+1<Q.length?load(qi+1):finish()};
+const next=()=>{const it=Q[qi];/* end on the artist list and leave it on screen */if(it?.picks&&qi+1>=Q.length){gen++;playing=false;hushSpeech();au.pause();si=0;return ui()}if(it?.id&&it.kind==='audio'){const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-200))}qi+1<Q.length?load(qi+1):finish()};
 function finish(t){gen++;playing=false;hushSpeech();au.pause();$('player').hidden=true;$('mini').hidden=true;Q=[];qi=-1;wake?.release?.().catch(()=>{});wake=null;say(t||'That’s everything. Safe travels.');drawProg()}
 au.onended=()=>{if(Q[qi]&&!tts(Q[qi])&&playing){fails=0;next()}};
 au.onerror=()=>{if(Q[qi]&&!tts(Q[qi])&&playing&&!starting)broken(gen)};
@@ -396,7 +410,7 @@ function begin(q){if(!q.length)return;try{if(navigator.audioSession)navigator.au
 function prog(){const it=Q[qi];let p=0;if(!it)return;if(tts(it))p=it.bits?si/it.bits.length:0;else if(it.kind==='radio')p=it.last?0:1-radioLeft/it.secs;else p=au.currentTime/(au.duration||it.secs);$('prog').style.width=Math.min(100,Math.max(0,p*100))+'%'}
 function ui(){const it=Q[qi];if(!it)return;const S=secById(it.sec);$('n-sec').textContent=S?S.name():'';$('n-t').textContent=it.title;$('n-s').textContent=it.sub||'';$('pp').textContent=playing?'Pause':'Play';
   const n=Q[qi+1];$('next').textContent=n?'Next: '+n.title:'';$('prev').textContent=tts(it)?'Again':'Back 15s';
-  const l=linksHtml(it.links);if($('n-l').innerHTML!==l)$('n-l').innerHTML=l;$('skipsec').hidden=!Q.slice(qi+1).some(x=>x.sec!==it.sec);
+  const l=it.picks?picksHtml(it.picks):linksHtml(it.links);if($('n-l').innerHTML!==l)$('n-l').innerHTML=l;$('skipsec').hidden=!Q.slice(qi+1).some(x=>x.sec!==it.sec);
   $('mini').textContent=(playing?'Playing: ':'Paused: ')+it.title;$('mini').hidden=!$('player').hidden;prog()}
 
 
@@ -506,9 +520,11 @@ $('f-ask').onsubmit=async e=>{e.preventDefault();const q=$('where').value.trim()
   $('make').disabled=false;drawMins();trip=p;if(p.lat){ls.set('recent',[p,...ls.get('recent',[]).filter(x=>x.name!==p.name)].slice(0,4));drawRecent()}build();if(!p.lat)say('No signal for a search, so some parts may be missing.')};
 
 /* ---------- wiring ---------- */
+/* opening another app or page pauses Roadie, so two things never play at once */
+document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]')&&playing)toggle()});
 let seen='ask',was='ask';
 function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
-  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML=STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')+'<option value="">No radio</option>';$('station').value=set.station;$('gkey').value=set.gkey;drawAz();drawWork();drawSaved()}}
+  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawWork();drawSaved()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)view(b.dataset.to)});
 $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let v;
   if(v=g('open')){if(v==='work'&&!customers)return view('work');openSec=openSec===v?'':v;drawProg()}
@@ -530,7 +546,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=
 $('demo').onclick=sample;$('lock').onclick=lock;
 $('refresh').onclick=async()=>{if(demo||!ls.get('sync',null))return say('Connect CIP sync to refresh from here.');try{await pull();lock();say('Latest copy fetched. Unlock to see it.')}catch{say('Could not reach your CIP sync just now.')}};
 $('w-open').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&customers){const c=customers.find(x=>x.id===b.dataset.c);cur=cur===c?null:c;makeWork();drawWork()}});
-$('voice').onchange=e=>{set.voice=e.target.value;saveSet()};$('rate').onchange=e=>{set.rate=+e.target.value;saveSet()};$('station').onchange=e=>{set.station=e.target.value;saveSet();if(trip)fill('music')};
+$('voice').onchange=e=>{set.voice=e.target.value;saveSet()};$('rate').onchange=e=>{set.rate=+e.target.value;saveSet()};$('station').onchange=e=>{set.radio=e.target.value;saveSet();if(trip)fill('music')};
 $('gkey').onchange=e=>{set.gkey=e.target.value.trim();saveSet();if(trip)fill('news')};
 $('az-save').onclick=async()=>{if(playing)return say('Pause your journey first.');const o=az()||{},key=$('az-key').value.trim()||o.key,m=$('az-msg');if(!key)return m.textContent='Paste your key first.';
   const n={key,region:$('az-region').value,voice:$('az-voice').value,work:$('az-work').checked};au.loop=true;au.src=HUSH;au.play().catch(()=>{});ls.set('azure',n);azOut='';m.textContent='Testing';

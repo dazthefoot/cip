@@ -1,1 +1,43 @@
-{"subjects": []}
+{
+ "subjects": [
+  {
+   "date": "2026-12-21",
+   "subject": "Intercostal muscle strains",
+   "title": "The muscles you only notice when they hurt",
+   "paras": [
+    "Here's a question that sounds simple. How many times have you breathed since you got in the car? A few hundred, probably, and you didn't think about a single one. But between every pair of your ribs there's a small band of muscle doing that work for you, quietly lifting and lowering your ribcage all day long. Most of us never give those muscles a second thought, until the day one of them gets pulled. Then, suddenly, every breath is news.",
+    "They're called the intercostal muscles, which simply means the muscles between the ribs. There are three thin layers of them, the external, the internal and the innermost, laid over one another like the plies of a sheet of card. Together they knit the ribs to each other, help to hold the upper body steady, and let the ribcage open and close as you breathe in and out. They're small, they're tucked away, and they work every second of the day.",
+    "Strain one, and you'll know about it. A strain means the muscle has been stretched too far, or partly torn. The classic culprit is a twist. Reaching up to paint a ceiling, lifting a heavy box and turning at the same time, chopping logs, or swinging a golf club or a tennis racket can all do it. So can rowing, and anyone who has spent an evening on a dragon boat bench, twisting and driving a paddle through the water, will know exactly the movement that puts those muscles under load.",
+    "There are less obvious causes too. A fall or a knock to the ribs is one. Another is something everybody has done this winter. A long, hacking cough can strain the intercostals all on its own. Doctors at the Cleveland Clinic in America describe patients who finally shake off a chest infection, only to be left with sharp pain around the ribs from all that coughing. In fact, they count this as one of the most common reasons for chest pain that comes from muscle and bone rather than the heart or lungs.",
+    "So what does it feel like? Usually a sharp pain on one side of the chest or back, often pinned to one spot that's tender when you press it. It gets worse when you twist, reach, take a deep breath, cough or sneeze. The muscles can feel tight, there may be some swelling, and people often start taking shallow little breaths to avoid the pain. Doctors grade strains from one to three. A mild one, where only a small share of the fibres are damaged, usually settles in two or three weeks. A more serious one can take a couple of months, and a complete tear is rare and may need a surgeon.",
+    "Here's the important part, though. Chest pain can come from lots of places, and some of them matter a great deal more than a pulled muscle. A cracked rib, a chest infection, a blood clot in the lung or a heart problem can all feel alarming in similar ways, which is why doctors say not to diagnose yourself, especially if the pain is bad. The N H S is very clear about the warning signs. If breathlessness or chest pain is getting worse, if you're coughing up blood, if there's pain in your tummy or shoulder, or if it followed a serious accident such as a car crash, that's nine nine nine or A and E. And don't drive yourself there. If the pain hasn't eased after a few weeks, or you're coughing up yellow or green phlegm, or running a high temperature, get an urgent G P appointment or ring one one one.",
+    "For an ordinary strain, though, the advice is reassuringly simple. Rest it for a day or two, especially if it came from hard exercise. A cold pack wrapped in a tea towel helps in the first couple of days, and some people prefer gentle warmth after that. Ordinary painkillers can take the edge off, as long as a pharmacist or doctor is happy they suit you. And when you need to cough, hug a small pillow against the sore side. It sounds odd, but it really helps.",
+    "The surprising bit is the breathing. When it hurts, your instinct is to breathe as little as possible, but shallow breathing for days on end can let a chest infection take hold. So the advice is the opposite of what your body wants. Every so often, hold that pillow to your ribs and take a slow, deep breath, hold it for a moment, and let it out gently. Keep moving about too, rather than lying still for hours. With patience, most strains heal fully in around four to six weeks, and one morning you'll take a big breath, and simply not notice it. Which, after all, is exactly how breathing is supposed to feel."
+   ],
+   "sources": [
+    {
+     "label": "NHS: broken or bruised ribs",
+     "url": "https://www.nhs.uk/conditions/broken-or-bruised-ribs/"
+    },
+    {
+     "label": "Cleveland Clinic",
+     "url": "https://health.clevelandclinic.org/how-to-cope-with-an-intercostal-muscle-strain"
+    },
+    {
+     "label": "Healthline",
+     "url": "https://www.healthline.com/health/intercostal-muscle-strain"
+    },
+    {
+     "label": "Medical News Today",
+     "url": "https://www.medicalnewstoday.com/articles/320925.php"
+    }
+   ],
+   "podcast": {
+    "show": "Physical Therapy San Pedro",
+    "t": "Rib sprains: causes, symptoms and recovery",
+    "s": 1546,
+    "u": "https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/15717f07-b5e4-4b2e-8666-9a72a344a3c3/EP_53_PODCAST_MAIN.mp3?dest-id=4106634"
+   }
+  }
+ ]
+}

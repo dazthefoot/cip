@@ -1,6 +1,175 @@
 {
  "subjects": [
   {
+   "date": "2026-12-22",
+   "subject": "Vibe coding",
+   "title": "The baker who cooked up his own software",
+   "paras": [
+    "Deep in Gloucestershire there's a family bakery that has been turning out bread since nineteen twenty. It's called Hobbs House, and its sales director, Henry Herbert, is a fifth generation baker you may remember from the television, as one of the Fabulous Baker Brothers. He knows sourdough. He knows sales. What he didn't know was the first thing about writing software. And yet, in about five months, his bakery took on more than twenty new computer tools, built for the way it works, and he made them by describing what he wanted to an artificial intelligence.",
+    "That is vibe coding. The name is younger than some of the jars at the back of your fridge. In February twenty twenty five, Andrej Karpathy, one of the founders of Open A I, posted a message about a new way of working. You tell the computer what you're after in ordinary words, it writes the code, you try it, you say what's wrong, and round you go again. He suggested you could almost forget the code was there at all. He thought it was fine for throwaway weekend projects. By that November, Collins Dictionary had made vibe coding its word of the year.",
+    "Back at the bakery, Henry started small, with a simple planner for business cases that sent the emails and kept track of progress. Then came a system for following sales leads, then dashboards, then invoicing tools. He told the trade magazine British Baker that it has saved the company thousands in new systems and yearly subscriptions. And he has a clever trick. He uses several different A I helpers, so that while one builds a new feature, another checks the work and looks for mistakes. It's rather like having a second pair of eyes on a proof before it goes to press.",
+    "He isn't alone. David Webb is a primary teacher who trained in the U K and works in international schools. It bothered him that good library books were sitting untouched on the shelves. So he built an app that gives each child a short reading assessment, then suggests about fifty books the school already owns. One boy, still learning English, was reading around two years below his class level. Once he was matched with books he cared about, his teacher says he made three times the average progress of his classmates. The app didn't do the reading. It simply found him a reason to.",
+    "There's a doctor in Melbourne, too. Grant Blashki is a family doctor and a professor, and in twenty twenty five he described making ten working apps without writing a line of code, most of them in two or three days. One helps patients get ready for an appointment. His verdict was refreshingly honest. Things break, he said, a lot. But he'd spotted something important. His advantage was never computing. It was knowing his subject, and knowing exactly what a good answer would look like. The person who understands the job is suddenly the person who can build the tool.",
+    "Now for the burnt loaves. Our teacher lost several files of code with no backup, and sat staring at the screen for a long time. In twenty twenty five, a check of more than sixteen hundred apps made on one popular service, Lovable, found that a hundred and seventy could expose people's personal information. Another A I helper deleted a company's database after being told not to change anything. And a study of experienced programmers found they were nineteen per cent slower using A I, while believing they'd been faster. The confidence arrives before the competence, and that's worth remembering.",
+    "So what's new this month? Just last week, Lovable announced that people can now describe a proper phone app, for Apple or Android, and be guided right through to the app stores. But earlier in December a rival called Anything, valued at a hundred million dollars only a year or so ago, said it was closing its app builder. Its customers' apps go offline on the fourth of January unless they're moved elsewhere. There's a lesson in that pair of stories. The magic is real, but always keep your own copy, and know where your work actually lives.",
+    "Henry Herbert seems to have worked that out. He runs the tools on the bakery's own system, tests changes on a copy of the data, and can roll back anything that goes wrong. If a tool breaks, he says, they can rebuild it, but the customer data has to stay safe. And the hardest part, he reckons, isn't technical at all. It's bringing your people with you. So here's a thought for the road. What's the small, daft, daily nuisance in your own work that nobody would ever build a product for? A few years ago, that was just a grumble. Today, it might be the first line of a recipe."
+   ],
+   "sources": [
+    {
+     "label": "Bakery Info (British Baker)",
+     "url": "https://bakeryinfo.co.uk/equipment/diy-with-ai-how-bakeries-are-creating-their-own-bespoke-software-tools/726133.article"
+    },
+    {
+     "label": "Business Focus Magazine",
+     "url": "https://businessfocusmagazine.com/2026/02/09/hobbs-house-bakery-born-and-bread-interview-with-sales-director-henry-herbert/"
+    },
+    {
+     "label": "EdSurge",
+     "url": "https://www.edsurge.com/news/vibe-coding-sparked-reading-interest-in-my-students"
+    },
+    {
+     "label": "The Limbic",
+     "url": "https://thelimbic.com/im-a-doctor-whos-built-10-apps-without-writing-a-line-of-code/"
+    },
+    {
+     "label": "TechCrunch: Lovable",
+     "url": "https://techcrunch.com/2026/12/17/lovable-now-lets-you-vibe-code-native-ios-and-android-apps"
+    },
+    {
+     "label": "TechCrunch: Anything",
+     "url": "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/"
+    },
+    {
+     "label": "Wikipedia: Vibe coding",
+     "url": "https://en.wikipedia.org/wiki/Vibe_coding"
+    }
+   ],
+   "podcast": {
+    "show": "Tentacles, from Crown & Reach",
+    "t": "139: Sturgeon's Vibe Code",
+    "s": 1676,
+    "u": "https://sphinx.acast.com/p/open/s/68357ec21b846c88bdcd7480/e/69baec926071e3bfbde371b4/media.mp3"
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "subject": "Homelessness and complex needs in Nottingham",
+   "title": "Ten steps to take one",
+   "paras": [
+    "We've just had the longest night of the year. For most of us that means the curtains drawn early and the heating on. For the people who sleep outside in Nottingham, it means the most hours of cold and dark that a year can hold. A man called Edward, who was living on the city's streets, told LeftLion magazine what getting out of it feels like. For him to take one step, he said, it has to be ten steps. Before all this he'd had a family and a job. He'd been a baker, a bricklayer, a carer, and he had even decorated wedding cakes. Then came a mental breakdown.",
+    "Here is the size of it. On a typical night, somewhere between forty and sixty people are thought to be sleeping rough in the city. This June it reached seventy five. Other big cities have higher totals, but for its population, Nottingham has the highest rate of the twelve so called core cities in England. And that's only the part you can see. Around seven hundred people are in temporary accommodation, and about a hundred and thirty households a week ask the council for help. The head of one local charity, Emmanuel House, calls rough sleeping just the tip of the iceberg.",
+    "So why can't someone simply be given a room? Sometimes that's exactly what's needed. But for many, the troubles come knotted together. The professionals call it severe and multiple disadvantage. It means living with three or more of these at once: homelessness, drug or alcohol problems, mental illness, domestic or sexual abuse, and trouble with the law. Each one makes the others harder to fix. And services were mostly built to deal with one at a time, so a person can be sent from door to door, telling the worst story of their life again and again.",
+    "That's where Changing Futures comes in, a programme that has run in Nottingham since around twenty twenty one. Its navigators stick with a person and help them through the maze, and some of its team have lived through it themselves. A review of the first three years found people tended to become steadier after about six months. That tells you something about patience. The hard news is that demand is greater than the places available. The main navigator service has had to close to new referrals for now, and its funding is shrinking over the next few years.",
+    "The biggest name on the streets is Framework, a Nottingham charity and housing association. Its outreach team is out in the early mornings, finding new people and checking on those it already knows. It also runs Grove House, fifteen self contained flats for women with complex needs. The women there had been known to Framework for six and a half years on average, and had tried almost four other services first. One resident explained what had changed. She was no longer looking over her shoulder every five minutes. Before anyone can tackle drink or drugs, it helps to feel safe behind their own front door.",
+    "For drugs and alcohol, there's the Nottingham Recovery Network, at the Wellbeing Hub on Hounds Gate. Anyone living in the city can refer themselves, or just walk in without an appointment, and families can get support as well. Then there's Emmanuel House, on Goose Gate in Hockley, started by a priest, Father Roger Killeen, in nineteen seventy six, so it's fifty years old this year. It offers food, a daytime welcome and a night shelter for up to twenty people. And for later on, when somebody's ready for work, Grace Enterprises gives jobs to people who've been homeless, in cleaning, and in a biscuit bakery called Half the Story.",
+    "There's extra help this Christmas. The government has promised that everyone sleeping rough in England will be offered a way inside, and Nottingham has received one point two million pounds. Longer hours at Emmanuel House and six more emergency beds were announced on Monday. Some welcome that push. But Emmanuel House's chief executive has also warned that you can't buy your way out of homelessness, and Framework's says there's no single answer that suits everyone. If you're worried about somebody sleeping out, Framework's outreach line is free, day and night, on oh eight hundred, oh six six, five three five six. If they're in danger, it's nine nine nine.",
+    "One last story. A man called Alex was homeless at sixteen. Today he works at that biscuit bakery, and he says it took him from homelessness to hope. Nobody gets there in one leap, and hardly anyone gets there alone. Think back to Edward and his ten steps. Perhaps the best way to understand all these organisations, the outreach workers, the navigators, the recovery teams and the bakers, is that each of them is trying to take a few of those steps with him. So that in the end, the one he has to take himself is small enough to manage."
+   ],
+   "sources": [
+    {
+     "label": "LeftLion",
+     "url": "https://leftlion.co.uk/features/2025/12/home-truths-what-rough-sleeping-in-notts-is-really-like/"
+    },
+    {
+     "label": "Platform Magazine",
+     "url": "https://www.platformmagazine.co.uk/slider/you-cant-buy-your-way-out-of-homelessness-nottingham-charities-reflect-on-burnhams-promise-to-have-everyone-in-by-christmas/"
+    },
+    {
+     "label": "My Nottingham News",
+     "url": "https://www.mynottinghamnews.co.uk/behind-the-winter-response-supporting-nottinghams-rough-sleepers-this-christmas/"
+    },
+    {
+     "label": "Nottingham City Council: Changing Futures",
+     "url": "https://www.nottinghamcity.gov.uk/media/m15lqfxu/changing-futures-consultation-background-information-july-2026.pdf"
+    },
+    {
+     "label": "Changing Futures Nottingham",
+     "url": "https://www.changingfuturesnottingham.co.uk/latest-news/news/learning-from-three-years-of-changing-futures-nottingham/"
+    },
+    {
+     "label": "Framework",
+     "url": "https://www.frameworkha.org/news/detail/why-safety-and-trust-matter-womens-homelessness/"
+    },
+    {
+     "label": "BBC News via AOL",
+     "url": "https://www.aol.com/articles/enormous-crisis-warning-homelessness-132112151.html"
+    },
+    {
+     "label": "NHS: Nottingham Recovery Network",
+     "url": "https://www.nhs.uk/services/service-directory/nottingham-recovery-network/N10871627"
+    },
+    {
+     "label": "Emmanuel House",
+     "url": "https://www.emmanuelhouse.org.uk/services/nottingham-night-shelter/"
+    },
+    {
+     "label": "Nottingham City Council: rough sleepers",
+     "url": "https://www.nottinghamcity.gov.uk/roughsleeping"
+    }
+   ],
+   "podcast": {
+    "show": "The Why? Curve",
+    "t": "Homing In on Homelessness",
+    "s": 2517,
+    "u": "https://sphinx.acast.com/p/open/s/629132441dbec600125f93fd/e/6a72e44935f6dd01fb1287e1/media.mp3"
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "subject": "History of dragon boating in the UK",
+   "title": "Three wooden boats and a trip up the canal",
+   "paras": [
+    "Picture the canals between London and Nottingham in May nineteen eighty six. Moorhens, narrowboats, somebody quietly fishing. And then, round the bend, comes a dragon boat, driven along by a crew of soldiers. They're on their way north, a hundred and eighty miles in nine days. At the locks, they get out and carry the boat round. They do that a hundred and eighty times. It works out at roughly one for every mile. They raised more than four thousand pounds for Sport Aid, and they must have slept very well indeed. So how did a dragon end up on an English canal at all?",
+    "The roots are in China, and they go back more than two thousand years. But the modern sport has a surprisingly exact beginning. In nineteen seventy five, a man from Hong Kong's tourism association got talking with a man from its fishermen's association. The next year, Hong Kong held its first international dragon boat races. International was a generous word. There were nine local teams, and one from Japan. But it caught on, and Hong Kong began sending traditional wooden boats overseas, like seeds on the wind. A few of them landed here.",
+    "In September nineteen eighty, London held a Hong Kong festival, and three of those wooden boats were brought over for it. They raced on the Thames, the first competitive dragon boat racing in this country. The winners weren't dragon boaters, of course, because there weren't any. They were canoeists. Richmond Canoe Club won the men's race, and the women's as well. Then, just one year later, the dragons came to Nottingham. The world canoe and kayak championships were being held at the National Water Sports Centre, and dragon boats were on the programme. A crew with the splendid name of the Lincoln Imps won over five hundred metres.",
+    "The man who organised that Nottingham racing was Mike Haslam, and he turns up all through this story. In nineteen eighty five he set up the Dragon Boat Racing Club of Great Britain, the first real attempt to run the sport nationally. They raced those old festival boats, and with help from Hong Kong's tourist people, they built the first fibreglass dragon boat in the country. A dragon boat even appeared on Blue Peter. By early nineteen eighty seven there were groups in Sheffield, Liverpool and on Tyneside, all desperately keen. There was just one snag. Not one of them had a dragon boat.",
+    "Then came the big year. In July nineteen eighty seven, enthusiasts met to form a proper governing body, the British Dragon Boat Racing Association. And where did they meet? At the National Water Sports Centre in Nottingham. So if you've ever sat in a boat out there with aching shoulders, you were at the very place where the British sport was organised. That October, nineteen crews lined up on the Serpentine, in London's Hyde Park, for the first national championships. Even the royals joined in. Prince Charles, as he then was, started a race that summer, and the Queen Mother launched a boat the year after.",
+    "The nineteen nineties made it official. The Sports Council recognised dragon boating as a sport in nineteen ninety two, and the association as its governing body two years later. In nineteen ninety one an international federation had been formed, and in nineteen ninety five the first world championships were held at Yueyang, in China, with Great Britain among the crews. And Nottingham's turn came round again. In twenty twelve the European championships were held at Holme Pierrepont, where the British premier mixed crew won gold over two hundred metres, five hundred metres, and two kilometres.",
+    "But perhaps the finest chapter isn't about medals. In nineteen ninety six a Canadian doctor, Don McKenzie, wanted to know whether hard exercise was safe for women who'd had breast cancer surgery. He put a crew of them in a dragon boat, and they called themselves Abreast in a Boat. In two thousand and four the idea reached Liverpool, where a local club helped to start Pool of Life, the first established crew of its kind in this country. More have followed, from Worcester and Bournemouth to Edinburgh. There are now over two hundred such crews around the world.",
+    "And it's still very much alive at home. Notts Anaconda paddle from Trent Bridge, and in the summer of twenty twenty five the charity races on the Victoria Embankment helped to raise forty thousand pounds for Nottingham's hospitals. So think of those three wooden boats, shipped over for one festival, that could so easily have been forgotten. Instead, people kept paddling them. That's rather how dragon boating works. One person on their own can hardly shift the thing. But put a crew together, get everyone in time with the drum, and you can take a dragon anywhere. Even, if you must, round a hundred and eighty locks."
+   ],
+   "sources": [
+    {
+     "label": "British Dragon Boat Racing Association: in the UK",
+     "url": "https://www.dragonboat.org.uk/our-sport/in-the-uk"
+    },
+    {
+     "label": "Wikipedia: British Dragon Boat Racing Association",
+     "url": "https://en.wikipedia.org/wiki/British_Dragon_Boat_Racing_Association"
+    },
+    {
+     "label": "The Standard, Hong Kong",
+     "url": "https://www.thestandard.com.hk/news/article/335701/From-fishing-ritual-to-global-sport-how-Hong-Kong-transformed-dragon-boating-over-half-a-century"
+    },
+    {
+     "label": "University of Exeter",
+     "url": "https://news-archive.exeter.ac.uk/sport/2012/title_228258_en.html"
+    },
+    {
+     "label": "Breast cancer paddlers (BDA)",
+     "url": "https://www.dragonboat.org.uk/our-sport/bcs-paddlers/"
+    },
+    {
+     "label": "Pool of Life",
+     "url": "https://pooloflife.net/about-pool-of-life/"
+    },
+    {
+     "label": "International Dragon Boat Federation newsletter",
+     "url": "https://www.dragonboat.sport/wp-content/uploads/2021/02/81bcd4_5a02b5d7ac6f4d8897c73903a124c7f7-1.pdf"
+    },
+    {
+     "label": "Nottingham Hospitals Charity",
+     "url": "https://www.nottinghamhospitalscharity.org.uk/news/paddling-for-a-good-cause"
+    }
+   ],
+   "podcast": {
+    "show": "Paddles Ready",
+    "t": "EP10: The Man Who Built Modern Dragon Boating with Mike Haslam",
+    "s": 3915,
+    "u": "https://media.transistor.fm/4f66f7a3/fa83bd14.mp3"
+   }
+  },
+  {
    "date": "2026-12-21",
    "subject": "Intercostal muscle strains",
    "title": "The muscles you only notice when they hurt",

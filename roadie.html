@@ -114,6 +114,11 @@ label{display:block;font-weight:700;margin:16px 0 6px}a{color:#0047d6}
   <p class="small soft" style="margin-top:6px">News uses the Guardian’s shared test key, which can run out. A free key of your own is more reliable: <a href="https://open-platform.theguardian.com/access/" target="_blank" rel="noopener">get one here</a>.</p>
   <h2 style="margin:28px 0 4px">My interests</h2><p class="soft small">Roadie picks a different one each day for your specialist subject.</p><div id="ints"></div>
   <form id="f-int"><label for="int">Add an interest</label><input id="int" autocomplete="off" maxlength="60" placeholder="Such as fly fishing"><button class="full" style="margin-top:10px">Add</button></form><p id="int-msg" role="status" style="margin-top:10px"></p>
+  <h2 style="margin:28px 0 4px">Radio show</h2><p class="small soft">How Roadie presents your journey.</p>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0">A host linking each section, with time checks and the time left<input type="checkbox" class="sw" data-rs="rsLinks"></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0">A short chime between sections<input type="checkbox" class="sw" data-rs="rsStings"></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0">Drive-home show after 3pm: no repeat of news, joke, work or briefing heard today<input type="checkbox" class="sw" data-rs="rsHome"></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0">In music breaks, a song now and then from an act playing Nottingham soon<input type="checkbox" class="sw" data-rs="rsTips"></label>
   <h2 style="margin:28px 0 4px">Music breaks (Spotify)</h2><p class="small soft">Plays songs from your playlist between sections, through the Spotify app on this phone. Needs Spotify Premium.</p><div id="sp-box"></div><p id="sp-msg" role="status" style="margin-top:10px"></p>
   <h2 style="margin:28px 0 4px">Company briefing key</h2><p class="small soft">Unlocks the briefings Claude writes about the companies you visit. It stays on this phone.</p>
   <form id="f-vk"><label for="vk">Briefing key</label><input id="vk" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="full" style="margin-top:10px">Save key</button></form><p id="vk-msg" role="status" style="margin-top:10px"></p>
@@ -377,7 +382,7 @@ async function visit(){const k=vkey();if(!k)throw{msg:'Add your briefing key in 
   const L=[...now.map(x=>card(x)),...old.map(x=>card(x,true))];if(!L.length)throw{msg:'No briefing for today'};return L}
 /* saved: anything Darren liked, kept on this phone to play again later */
 let savedL=[];const sidOf=x=>x.kind==='pod'||x.kind==='audio'?x.kind+':'+x.id:'sp:'+x.title+'|'+String(x.parts?.[1]||x.parts?.[0]||'').slice(0,60);
-const isSaved=x=>!!x&&savedL.some(y=>y.sid===sidOf(x));const canSave=x=>!!x&&!x.show&&x.sec!=='break'&&x.kind!=='radio'&&(x.kind==='pod'||x.kind==='audio'?!!x.url:!!x.parts?.length)&&x.title!=='Joke of the day';
+const isSaved=x=>!!x&&savedL.some(y=>y.sid===sidOf(x));const canSave=x=>!!x&&!x.show&&x.sec!=='break'&&x.sec!=='link'&&x.kind!=='link'&&x.kind!=='radio'&&(x.kind==='pod'||x.kind==='audio'?!!x.url:!!x.parts?.length)&&x.title!=='Joke of the day';
 kv.get('saved').then(v=>{savedL=Array.isArray(v)?v:[]}).catch(()=>{});
 async function toggleSave(x){if(!canSave(x))return;const id=sidOf(x);if(isSaved(x)){savedL=savedL.filter(y=>y.sid!==id);say('Removed from Saved.')}
   else{const{title,sub,parts,links,kind,url,secs,work,pod}=x;savedL=[{sid:id,title,sub:[sub,'saved '+dayMonth(iso(new Date()))].filter(Boolean).join(', '),parts,links,kind,url,secs,work,pod,id:x.id,from:secById(x.sec)?.name?.()||''},...savedL].slice(0,300);say('Saved. Find it under Saved.')}
@@ -406,7 +411,61 @@ const spBack=(async()=>{const q=new URLSearchParams(location.search),c=q.get('co
   try{await spTokens({grant_type:'authorization_code',code:c,redirect_uri:SPR,code_verifier:v.v});const me=await sp('/me').catch(()=>null);ls.set('sp',{...ls.get('sp',{}),name:me?.display_name||''});if(!set.spPlay)try{const p=await sp('/playlists/'+MYPL.id);set.spPlay={id:MYPL.id,name:p.name,total:(p.items||p.tracks)?.total||0};saveSet()}catch{}return'Spotify is connected. Music breaks are on, using '+spPlay().name+'.'}catch{return'Spotify did not connect. Try again in Setup.'}})();
 const NOBREAK=new Set(['music','saved']),spEvery=()=>+set.spEvery||1,spSongs=()=>+set.spSongs||1;
 /* a music break after every section, or every other one, but not before the music links or saved items */
-function withBreaks(q){if(!spOn())return q;const o=[];let n=0;for(let i=0;i<q.length;i++){o.push(q[i]);const a=q[i],b=q[i+1];
+/* ================= the radio show: a host who links the sections, keeps time and signs off ================= */
+const RS=()=>({links:set.rsLinks!==false,stings:set.rsStings!==false,home:set.rsHome!==false,tips:set.rsTips!==false});
+let show={t0:0,lastTime:0,lastLeft:0,signed:false,lastSong:null,breaks:0,tips:new Set()},rsAlertV=[];
+const evening=()=>new Date().getHours()>=15,nowTime=()=>new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00',' o’clock').replace(' o’clock pm',' pm').replace(' o’clock am',' am');
+const minsW=n=>{n=Math.max(1,Math.round(n/5)*5||Math.round(n));return n===1?'a minute':n+' minutes'},onDay=d=>{const x=dayName(d);return x==='tonight'?'tonight':'on '+x};
+const listW=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L.at(-1),anyOf=L=>L[Math.floor(Math.random()*L.length)];
+/* a short three-note chime, made here, so there is nothing to download or license */
+const STING=(()=>{try{const r=22050,n=Math.floor(r*1.3),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  const N=[[659.25,0],[783.99,.15],[1046.5,.3]];for(let i=0;i<n;i++){const t=i/r;let x=0;for(const[f,st]of N)if(t>=st){const d=t-st,a=d<.01?d/.01:1;x+=a*(Math.sin(2*Math.PI*f*d)*Math.exp(-d*4)+.3*Math.sin(4*Math.PI*f*d)*Math.exp(-d*7))}v.setInt16(44+i*2,Math.max(-1,Math.min(1,x*.2))*32767,true)}
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}catch{return''}})();
+const RSDONE={news:'That’s the news.',weather:'That’s the weather.',gigs:'That’s what’s on in Nottingham.',work:'That’s your work for today.',visit:'That’s your company briefing.',way:'That’s the road ahead.',place:'',subject:'',podcasts:'',stories:'',joke:''};
+const secName=id=>secById(id)?.name?.()||'';
+function openingText(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',day=new Date().toLocaleDateString('en-GB',{weekday:'long'});
+  const LB={news:'the news',weather:'the weather',joke:'a joke',gigs:'what’s on in Nottingham',work:'your work',visit:'your company briefing',way:'a few sights on the way',place:trip?'a bit about '+trip.name:'',subject:'today’s subject',podcasts:'a podcast',stories:'some stories'},names=[...new Set(Q.map(x=>x.sec))].map(id=>LB[id]).filter(Boolean).slice(0,6);
+  const P=[`${g} Darren. It’s ${nowTime()} on ${day}, and this is Roadie${evening()?', your evening show':''}.${trip?` Nottingham to ${trip.name}, about ${minsW(mins)}.`:''}`];
+  if(names.length>1)P.push(`Coming up: ${listW(names)}${spOn()?', with music along the way':''}.`);
+  for(const{a,g:x}of rsAlertV.slice(0,2))P.push(`Good news from the gig guide: ${a}, who’s on your playlist, ${x.artist===a?'plays':'supports '+x.artist+' at'} ${x.venue} ${onDay(x.date)}.`);
+  return P}
+function linkText(it){const P=[];const el=(Date.now()-show.t0)/6e4,left=mins-el;
+  if(it.afterBreak&&show.lastSong)P.push(`That was ${show.lastSong.name}, by ${show.lastSong.artists}.`);else if(it.prev&&RSDONE[it.prev.sec])P.push(RSDONE[it.prev.sec]);
+  if(trip&&left<=4&&el>5&&!show.signed){show.signed=true;P.push(`We’re nearly at ${trip.name}. Thanks for listening, and have a good ${evening()?'evening':'day'}. I’ll keep playing until you stop me.`);show.lastTime=Date.now()}
+  else{if(Date.now()-show.lastTime>9*6e4){P.push(`It’s ${nowTime()}.`);show.lastTime=Date.now()}
+    if(trip&&left>4&&show.lastLeft-left>=8){P.push(`About ${minsW(left)} to ${trip.name}.`);show.lastLeft=left}}
+  if(it.toBreak)P.push(anyOf(['Time for some music.','Here’s some music.','Let’s have a song.']));
+  else if(it.next){const N=secName(it.next.sec),T=it.next.title;P.push(`${it.afterBreak?'Now':'Next'}: ${N}${T&&T!==N&&T.length<70&&['gigs','subject','podcasts','stories','visit'].includes(it.next.sec)?', starting with '+T:''}.`)}
+  return P}
+function rsPlayed(it){if(['news','joke','work','visit'].includes(it.sec)){const p=ls.get('played',{});p[it.sec]=iso(new Date());ls.set('played',p)}}
+const skipToday=id=>evening()&&RS().home&&['news','joke','work','visit'].includes(id)&&ls.get('played',{})[id]===iso(new Date());
+/* the artists Darren likes: his playlist and his Spotify top artists, kept for three days */
+async function rsTaste(){const c=ls.get('taste',null);if(c&&Date.now()-c.at<3*864e5)return c.names;if(!spOn())return c?.names||[];const S=new Set();
+  try{(await spTracks()).forEach(t=>(t.all||[t.artist]).forEach(a=>S.add(norm(a))))}catch{}try{((await sp('/me/top/artists?limit=50&time_range=medium_term'))?.items||[]).forEach(a=>S.add(norm(a.name)))}catch{}
+  const names=[...S].filter(Boolean);if(names.length)ls.set('taste',{at:Date.now(),names});return names}
+async function rsAlerts(){try{await feedsReady;const T=new Set(await rsTaste());if(!T.size||!gigs?.gigs)return rsAlertV=[];const t=iso(new Date()),end=iso(new Date(Date.now()+30*864e5)),o=[];
+  for(const g of gigs.gigs){if(g.date<t||g.date>end)continue;for(const a of[g.artist,...String(g.support||'').split(/,\s*/)])if(a&&T.has(norm(a))&&!o.some(x=>norm(x.a)===norm(a)))o.push({a,g})}
+  o.sort((x,y)=>x.g.date.localeCompare(y.g.date));return rsAlertV=o.slice(0,3)}catch{return rsAlertV=[]}}
+/* a song by someone playing Nottingham soon, matched by their Spotify page in the gig guide, so it is the right act */
+async function gigTip(){try{await feedsReady}catch{}const t=iso(new Date()),end=iso(new Date(Date.now()+14*864e5)),L=gigs?.links||{},T=new Set(ls.get('taste',{})?.names||[]),C=[];
+  for(const g of gigs?.gigs||[]){if(g.date<t||g.date>end)continue;for(const a of[...heads(g),...String(g.support||'').split(/,\s*/)]){const k=norm(a),l=(L[k]||[]).find(x=>/open\.spotify\.com\/artist\//.test(x.url));if(l&&!show.tips.has(k)&&!C.some(c=>c.k===k))C.push({a,g,k,id:l.url.split('/artist/')[1].split(/[?/]/)[0]})}}
+  C.sort((x,y)=>(T.has(y.k)-T.has(x.k))||(Math.random()-.5));
+  for(const c of C.slice(0,4)){show.tips.add(c.k);try{const j=await sp('/search?'+new URLSearchParams({q:'artist:"'+c.a+'"',type:'track',limit:'10'}));const x=(j?.tracks?.items||[]).find(y=>y?.artists?.[0]?.id===c.id);
+      if(x)return{tip:c,uri:x.uri,id:x.id,name:x.name,artist:x.artists[0].name,artists:x.artists.map(a=>a.name).join(' and '),all:x.artists.map(a=>a.name),aid:c.id,dur:x.duration_ms}}catch{}}return null}
+const heads=g=>String(g.artist||'').split(/\s*(?:,|\+|\bb2b\b|\bvs\.?\b|\bx\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+function tipLine(t,tp){const H=heads(tp.g),lead=H.some(h=>norm(h)===norm(tp.a)),name=tp.a,pl=/ and |&|\bthe .*s$/i.test(name)?'play':'plays',ev=/[:]|\b(rave|night|party|presents|festival|eve)\b/i.test(tp.g.artist);
+  return `A tip from the gig guide: ${name} ${lead?pl+' '+tp.g.venue:ev||!H[0]?'is on the bill at '+tp.g.venue:'is supporting '+H[0]+' at '+tp.g.venue} ${onDay(tp.g.date)}.`}
+function withBreaks(q){return showOf(q)}
+if(location.hostname==='localhost')window.__rq=()=>Q.map(x=>[x.kind,x.sec,x.title,(x.parts||[]).join(' ').slice(0,400)]);
+function showOf(q){q=q.filter(x=>!skipToday(x.sec));if(!q.length)return q;const R=RS(),o=[],sp_=spOn();let n=0;if(R.links)o.push({kind:'link',open:1,sec:'link',title:'Roadie',sub:evening()?'Your drive home':'Your show'});
+  for(let i=0;i<q.length;i++){o.push(q[i]);const a=q[i],b=q[i+1];if(!b||a.sec===b.sec||NOBREAK.has(a.sec))continue;
+    const brk=sp_&&!NOBREAK.has(b.sec)&&++n%spEvery()===0;
+    if(R.links)o.push({kind:'link',sec:'link',title:'Roadie',sub:'Coming up: '+secName(b.sec),prev:a,next:b,toBreak:brk});
+    if(brk){o.push({kind:'spot',sec:'break',title:'Music break',sub:spPlay().name,n:spSongs(),secs:spSongs()*210});if(R.links)o.push({kind:'link',sec:'link',title:'Roadie',sub:'Coming up: '+secName(b.sec),afterBreak:1,next:b})}
+    if(R.stings&&STING)o.push({kind:'sting',sec:'link',url:STING,title:'Roadie',sub:'',secs:2})}
+  return o}
+function oldBreaks(q){if(!spOn())return q;const o=[];let n=0;for(let i=0;i<q.length;i++){o.push(q[i]);const a=q[i],b=q[i+1];
   if(b&&a.sec!==b.sec&&!NOBREAK.has(a.sec)&&!NOBREAK.has(b.sec)&&++n%spEvery()===0)o.push({kind:'spot',sec:'break',title:'Music break',sub:spPlay().name,n:spSongs(),secs:spSongs()*210})}return o}
 let spotLive=false,spotT=0,spotStarted=false;
 async function spotStop(){clearTimeout(spotT);if(!spotLive)return;spotLive=false;await sp('/me/player/pause',{method:'PUT'}).catch(()=>{})}
@@ -424,9 +483,9 @@ function spotWait(it){if(it.ok||!it.t0)return;const w=Date.now()-it.t0;if(w>8000
 let spLast='';
 /* ---- music breaks with an introduction: Roadie picks the songs itself, says who they are, then plays that exact song ---- */
 let spList=null,spUsed=new Set(),spTick=null;
-async function spTracks(){if(spList)return spList;const P=spPlay(),k='sptr:'+P.id,c=await kv.get(k).catch(()=>null);if(c&&Date.now()-c.t<864e5&&c.L?.length)return spList=c.L;
+async function spTracks(){if(spList)return spList;const P=spPlay(),k='sptr2:'+P.id,c=await kv.get(k).catch(()=>null);if(c&&Date.now()-c.t<864e5&&c.L?.length)return spList=c.L;
   const L=[];for(let o=0;o<1000;o+=100){const j=await sp(`/playlists/${P.id}/items?limit=100&offset=${o}&additional_types=track`);const I=j?.items||[];
-    for(const w of I){const t=w?.item||w?.track;if(t&&t.uri?.startsWith('spotify:track:')&&!t.is_local&&t.name)L.push({uri:t.uri,id:t.id,name:t.name,artist:(t.artists||[])[0]?.name||'',artists:(t.artists||[]).map(a=>a.name).join(' and '),aid:(t.artists||[])[0]?.id||'',dur:t.duration_ms||0})}
+    for(const w of I){const t=w?.item||w?.track;if(t&&t.uri?.startsWith('spotify:track:')&&!t.is_local&&t.name)L.push({uri:t.uri,id:t.id,name:t.name,artist:(t.artists||[])[0]?.name||'',artists:(t.artists||[]).map(a=>a.name).join(' and '),all:(t.artists||[]).map(a=>a.name),aid:(t.artists||[])[0]?.id||'',dur:t.duration_ms||0})}
     if(!j?.next||!I.length)break}
   if(!L.length)throw{msg:'no tracks'};kv.set(k,{t:Date.now(),L}).catch(()=>{});return spList=L}
 const MUSIC=/\b(band|singer|musician|rapper|dj|disc jockey|duo|trio|group|producer|songwriter|composer|guitarist|vocalist|drummer|bassist|pianist|saxophonist|trumpeter|orchestra|ensemble|collective|electronic music|hip hop|record producer|mc)\b/i;
@@ -453,12 +512,13 @@ async function spExpand(it,g){const dv=(await sp('/me/player/devices'))?.devices
   spLast='Devices: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+')').join(', ')||'none');if(!d)throw{msg:'Open the Spotify app on your phone once, then Roadie can play your music.'};
   const L=await spTracks();if(g!==gen)return;let pool=L.filter(t=>!spUsed.has(t.uri));if(pool.length<it.n){spUsed.clear();pool=L.slice()}
   const pick=[];while(pick.length<it.n&&pool.length)pick.push(...pool.splice(Math.floor(Math.random()*pool.length),1));pick.forEach(t=>spUsed.add(t.uri));
+  if(RS().tips&&show.breaks++%3===2&&show.tips.size<8&&(show.tipped=(show.tipped||0))<2){const tip=await Promise.race([gigTip(),pause(8000).then(()=>null)]);if(g!==gen)return;if(tip){pick[pick.length-1]=tip;show.tipped++}}
   const facts=await Promise.all(pick.map(t=>Promise.race([artistFact(t),pause(9000).then(()=>'')]).catch(()=>'')));if(g!==gen)return;
-  const out=[];pick.forEach((t,i)=>{const f=facts[i];out.push({kind:'speech',sec:'break',title:t.name,sub:t.artists,brk:1,parts:f?[`${i?'Next':'Music time. First'}, a song from ${t.artists}.`,...(f.match(/[^.!?]+[.!?]+/g)||[f]).reduce((a,x)=>{const l=a[a.length-1];l&&l.split(' ').length<45?a[a.length-1]=l+' '+x.trim():a.push(x.trim());return a},[]),`Here’s ${t.name}.`]:[`${i?'And next':'Music time. Here’s'}: ${t.name}, by ${t.artists}.`]},{kind:'spot1',sec:'break',title:t.name,sub:t.artists,uri:t.uri,dur:t.dur,dev:d.id,secs:Math.round((t.dur||210000)/1000)})});
+  const out=[];pick.forEach((t,i)=>{const f=facts[i],tp=t.tip;out.push({kind:'speech',sec:'break',title:t.name,sub:t.artists,brk:1,parts:tp?[tipLine(t,tp),...(f?(f.match(/[^.!?]+[.!?]+/g)||[f]).reduce((a,x)=>{const l=a[a.length-1];l&&l.split(' ').length<45?a[a.length-1]=l+' '+x.trim():a.push(x.trim());return a},[]):[]),`Here’s ${t.name}.`]:f?[`${i?'And next, a song from':'Here’s a song from'} ${t.artists}.`,...(f.match(/[^.!?]+[.!?]+/g)||[f]).reduce((a,x)=>{const l=a[a.length-1];l&&l.split(' ').length<45?a[a.length-1]=l+' '+x.trim():a.push(x.trim());return a},[]),`Here’s ${t.name}.`]:[`${i?'And next, ':'Here’s '}${t.name}, by ${t.artists}.`]},{kind:'spot1',sec:'break',title:t.name,sub:t.artists,artists:t.artists,uri:t.uri,dur:t.dur,dev:d.id,secs:Math.round((t.dur||210000)/1000)})});
   Q.splice(qi,1,...out);load(qi)}
 async function spotOne(it,g){it.t0=Date.now();it.ok=false;it.warned=false;spotLive=true;const end=async()=>{clearTimeout(spotT);await spotStop();if(g===gen)next()};
   const tick=async()=>{if(g!==gen||!spotLive)return;try{const s=await sp('/me/player'),x=s?.item;
-      if(x&&s.is_playing&&(x.uri===it.uri||it.warned&&!it.ok)){if(x.uri!==it.uri)it.uri=x.uri;it.ok=true;it.sub=x.name+', '+(x.artists||[]).map(a=>a.name).join(' and ');it.p=s.progress_ms/(x.duration_ms||1);ui();
+      if(x&&s.is_playing&&(x.uri===it.uri||it.warned&&!it.ok)){if(x.uri!==it.uri)it.uri=x.uri;it.ok=true;show.lastSong={name:x.name,artists:(x.artists||[]).map(a=>a.name).join(' and ')};it.sub=x.name+', '+(x.artists||[]).map(a=>a.name).join(' and ');it.p=s.progress_ms/(x.duration_ms||1);ui();
         const left=(x.duration_ms||0)-(s.progress_ms||0);if(left<5000){clearTimeout(spotT);spotT=setTimeout(end,Math.max(0,left-400));return}}
       else if(it.ok&&(!x||x.uri!==it.uri||!s.is_playing&&(s.progress_ms||0)<3000))return end();else spotWait(it)}catch(e){spLast='Player check: '+(e.status||'')+' '+(e.msg||'');spotWait(it)}
     if(g===gen&&spotLive)spotT=setTimeout(tick,3000)};spTick=tick;
@@ -495,7 +555,7 @@ const secById=i=>SECS.find(s=>s.id===i),ordered=()=>{const o=set.order.filter(se
 const isOn=i=>!set.off.includes(i),FAIL={saved:'Nothing saved yet',visit:'No briefing for today',podcasts:'Podcasts could not load',joke:'The joke could not load',subject:'Nothing found. Add an interest in Setup',news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',way:'No places found along the way',place:'Nothing found about this place',stories:'Stories could not load',music:'No artists with music links found'};
 let run=0,openSec='';
 async function fill(id){const s=secById(id),g=run;data[id]=null;drawProg();let r;try{const items=await s.run();r=items?.length?{items}:{error:FAIL[id]}}catch(e){r={error:e?.msg||FAIL[id]}}if(g!==run)return;data[id]=r;for(const x of r.items||[]){x.sec=id;if(!x.show)x.kind||='speech'}drawProg()}
-function build(){run++;openSec='';for(const s of SECS)if(s.run)fill(s.id);if(customers)makeWork();view('prog')}
+function build(){run++;openSec='';rsAlerts();for(const s of SECS)if(s.run)fill(s.id);if(customers)makeWork();view('prog')}
 const secsIt=x=>x.kind==='speech'?secsOf(x.parts):x.last?0:x.secs,queueOf=id=>(data[id]?.items||[]).filter(x=>!x.quiet);
 const TALK=s=>isOn(s.id)&&s.id!=='stories'&&s.id!=='music'&&s.id!=='podcasts',talkSecs=()=>ordered().filter(TALK).flatMap(s=>queueOf(s.id)).reduce((n,x)=>n+(x.kind==='pod'?0:secsIt(x)),0);
 /* stories fill whatever time the talking leaves */
@@ -564,7 +624,7 @@ function speakFrom(i){const g=++gen,it=Q[qi];hushSpeech();if(!synth){say('This b
 async function src(url){const b=await kv.get('audio:'+url);if(objUrl){URL.revokeObjectURL(objUrl);objUrl=''}return b?(objUrl=URL.createObjectURL(b)):url}
 const playAu=()=>{starting=true;const p=au.play();return(p||Promise.resolve()).then(()=>{starting=false;return true},e=>{starting=false;if(e?.name==='NotAllowedError'){playing=false;ui();say('Tap Play to carry on.');return true}return e?.name==='AbortError'})};
 async function load(i,first){
-  const g=++gen;hushSpeech();qi=i;const it=Q[i];if(!it)return finish();playing=true;media(it);if(spotLive&&!/^spot/.test(it.kind))spotStop();if(/^spot/.test(it.kind)){au.pause();ui();return spotBreak(it,g)}
+  const g=++gen;hushSpeech();qi=i;const it=Q[i];if(!it)return finish();playing=true;media(it);rsPlayed(it);if(it.kind==='link'){it.parts=it.open?openingText():linkText(it);it.kind='speech';it.bits=null;if(!it.parts.length){it.kind='skip';return next()}}if(spotLive&&!/^spot/.test(it.kind))spotStop();if(/^spot/.test(it.kind)){au.pause();ui();return spotBreak(it,g)}
   it.file=null;if(it.kind==='speech'){it.bits||=bits(it.parts);si=0;if(!first||!au.src){au.loop=true;au.src=HUSH}playAu();ui();if(useAz(it)){try{it.file=await voiceFile(it)}catch(e){it.noAz=true;if(e.status===401||e.status===403)azOut=azWhy(e);if(g===gen)say(azWhy(e)+' Using the iPhone voice.')}if(g!==gen)return}if(!it.file)return speakFrom(0)}
   si=0;ui();
   let u;if(it.file){if(objUrl)URL.revokeObjectURL(objUrl);u=objUrl=URL.createObjectURL(it.file)}else u=it.kind==='audio'?await src(it.url):it.url;if(g!==gen)return;
@@ -587,13 +647,13 @@ function back(){const it=Q[qi];if(!it)return;playing=true;if(tts(it)){if(si===0&
 async function lockScreen(){try{if(!wake||wake.released)wake=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing)lockScreen()});
 function media(it){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:it.work?'My work':it.title,artist:'Roadie'});const h={play:()=>playing||toggle(),pause:()=>playing&&toggle(),nexttrack:()=>Q[qi]?.kind==='pod'?another():next(),previoustrack:back};for(const k in h)navigator.mediaSession.setActionHandler(k,h[k])}catch{}}
-function begin(q){if(!q.length)return;spotStarted=false;spList=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+function begin(q){if(!q.length)return;spotStarted=false;spList=null;show={t0:Date.now(),lastTime:Date.now(),lastLeft:mins,signed:false,lastSong:null,breaks:0,tips:new Set()};try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   $('msg').hidden=true;Q=q;fails=0;playing=true;
   /* both must be started by this tap, or the iPhone blocks them later */
   au.loop=true;au.src=HUSH;au.play().catch(()=>{});if(synth&&q[0].kind!=='speech'&&q.some(x=>x.kind==='speech')){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}
   $('player').hidden=false;lockScreen();load(0,true);ready(Q)}
 function prog(){const it=Q[qi];let p=0;if(!it)return;if(tts(it))p=it.bits?si/it.bits.length:0;else if(it.kind==='radio')p=it.last?0:1-radioLeft/it.secs;else if(it.kind==='spot1')p=it.p||0;else if(it.kind==='spot')p=(it.k||0)/it.n;else p=au.currentTime/(au.duration||it.secs);$('prog').style.width=Math.min(100,Math.max(0,p*100))+'%'}
-function ui(){const it=Q[qi];if(!it)return;const S=secById(it.sec);$('n-sec').textContent=it.sec==='break'?'Music break':S?S.name():'';$('n-t').textContent=it.title;$('n-s').textContent=it.sub||'';$('pp').textContent=playing?'Pause':'Play';
+function ui(){const it=Q[qi];if(!it)return;const S=secById(it.sec);$('n-sec').textContent=it.sec==='link'?'Roadie':it.sec==='break'?'Music break':S?S.name():'';$('n-t').textContent=it.title;$('n-s').textContent=it.sub||'';$('pp').textContent=playing?'Pause':'Play';
   const n=Q[qi+1];$('next').textContent=n?'Next: '+n.title:'';$('prev').textContent=tts(it)?'Again':'Back 15s';
   const l=it.picks?picksHtml(it.picks):linksHtml(it.links);if($('n-l').innerHTML!==l)$('n-l').innerHTML=l;drawKeep();const P=it.kind==='pod';$('spgo').hidden=!/^spot/.test(it.kind);$('fwd').hidden=$('another').hidden=!P;$('skip').hidden=P;$('skipsec').hidden=!Q.slice(qi+1).some(x=>x.sec!==it.sec);
   $('mini').textContent=(playing?'Playing: ':'Paused: ')+it.title;$('mini').hidden=!$('player').hidden;prog()}
@@ -709,7 +769,7 @@ $('f-ask').onsubmit=async e=>{e.preventDefault();const q=$('where').value.trim()
 document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]')&&playing)toggle()});
 let seen='ask',was='ask';
 function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
-  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawVk();drawSp();drawWork();drawSaved()}}
+  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawVk();drawSp();document.querySelectorAll('[data-rs]').forEach(x=>{x.checked=set[x.dataset.rs]!==false;x.onchange=()=>{set[x.dataset.rs]=x.checked;saveSet()}});drawWork();drawSaved()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)view(b.dataset.to)});
 $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let v;
   if(v=g('open')){if(v==='work'&&!customers)return view('work');openSec=openSec===v?'':v;drawProg()}

@@ -431,24 +431,30 @@ async function spTracks(){if(spList)return spList;const P=spPlay(),k='sptr:'+P.i
   if(!L.length)throw{msg:'no tracks'};kv.set(k,{t:Date.now(),L}).catch(()=>{});return spList=L}
 const MUSIC=/\b(band|singer|musician|rapper|dj|disc jockey|duo|trio|group|producer|songwriter|composer|guitarist|vocalist|drummer|bassist|pianist|saxophonist|trumpeter|orchestra|ensemble|collective|electronic music|hip hop|record producer|mc)\b/i;
 const NOTMUSIC=/\b(footballer|cricketer|politician|actor|actress|novelist|painter|film|television series|tv series|album|song|single|village|city|town|river|company|footballer)\b/i;
-/* one or two plain sentences, no brackets, under about 40 words */
-function spoken(t,max=40){t=String(t||'').replace(/\s*\([^()]*\)/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').trim();
-  const S=t.match(/[^.!?]+(?:[.!?](?=\s+[A-Z]|$))/g)||[];let o='';for(const x of S){const n=(o+' '+x.trim()).trim();if(n.split(' ').length>max)break;o=n;if(o.split(' ').length>18)break}return o}
-async function artistFact(tr){const C=ls.get('spfact',{}),k=tr.aid||norm(tr.artist),c=C[k];if(c&&Date.now()-c.at<60*864e5)return c.t;let t='';
-  try{const A=(await feed('artists',NOTTS+'data/artists.json'))?.artists||[],a=A.find(x=>(x.keys||[]).includes(norm(tr.artist)));if(a?.paras?.length)t=spoken(a.paras[0],40)}catch{}
+/* plain spoken sentences, no brackets, up to about a minute */
+function spoken(t,max=170){t=String(t||'').replace(/\s*\([^()]*\)/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').trim();
+  const S=t.match(/[^.!?]+(?:[.!?](?=\s+[A-Z"“]|$))/g)||[];let o='';for(const x of S){const n=(o+' '+x.trim()).trim();if(n.split(' ').length>max)break;o=n}return o}
+const WSTOP=/^(discography|members|band members|personnel|line-?up|references|notes|citations|sources|external links|see also|further reading|awards|awards and nominations|accolades|filmography|tours|concert tours|equipment|bibliography|selected discography|works|videography)$/i;
+/* the start of the article, then the next sections in order, stopping at lists such as discography */
+function wikiTalk(x){const L=[];for(const line of String(x||'').split('\n')){const h=line.match(/^=+\s*(.*?)\s*=+$/);if(h){if(WSTOP.test(h[1]))break;continue}if(line.trim().split(' ').length>6)L.push(line.trim())}return L.join(' ')}
+async function artistFact(tr){const C=ls.get('spfact2',{}),k=tr.aid||norm(tr.artist),c=C[k];if(c&&Date.now()-c.at<60*864e5)return c.t;let t='';
+  try{const A=(await feed('artists',NOTTS+'data/artists.json'))?.artists||[],a=A.find(x=>(x.keys||[]).includes(norm(tr.artist)));if(a?.paras?.length)t=spoken(a.paras.join(' '),170)}catch{}
   if(!t&&tr.artist)try{const T=['(band)','(musician)','(singer)','(rapper)','(DJ)','(group)',''].map(x=>(tr.artist+' '+x).trim());
     const j=await wiki({titles:T.join('|'),redirects:1,prop:'extracts|description|pageprops',exintro:1,explaintext:1,exsentences:3,ppprop:'disambiguation'});const P=j.query?.pages||[],N=j.query?.normalized||[],R=j.query?.redirects||[];
     const pageFor=ti=>{ti=N.find(n=>n.from===ti)?.to||ti;ti=R.find(n=>n.from===ti)?.to||ti;return P.find(p=>p.title===ti)};
-    for(const ti of T){const p=pageFor(ti);if(!p||p.missing||p.pageprops?.disambiguation!==undefined||!p.extract)continue;const d=(p.description||'')+' '+p.extract.slice(0,300);
-      if(MUSIC.test(p.description||'')||(!NOTMUSIC.test(p.description||'')&&MUSIC.test(p.extract.slice(0,250)))){t=spoken(p.extract,40);break}}}catch{}
-  C[k]={t,at:Date.now()};const E=Object.entries(C);ls.set('spfact',Object.fromEntries(E.slice(-500)));return t}
+    for(const ti of T){const p=pageFor(ti);if(!p||p.missing||p.pageprops?.disambiguation!==undefined||!p.extract)continue;
+      if(MUSIC.test(p.description||'')||(!NOTMUSIC.test(p.description||'')&&MUSIC.test(p.extract.slice(0,250)))){
+        /* the right page: now get the whole article, one page at a time */
+        try{const f=await wiki({titles:p.title,prop:'extracts',explaintext:1,exsectionformat:'wiki'}),x=f.query?.pages?.[0]?.extract;t=spoken(wikiTalk(x),170)}catch{}
+        if(!t)t=spoken(p.extract,170);break}}}catch{}
+  C[k]={t,at:Date.now()};ls.set('spfact2',Object.fromEntries(Object.entries(C).slice(-400)));try{localStorage.removeItem('roadie.spfact')}catch{}return t}
 /* turn a break into: intro, song, intro, song */
 async function spExpand(it,g){const dv=(await sp('/me/player/devices'))?.devices||[],d=dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0];
   spLast='Devices: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+')').join(', ')||'none');if(!d)throw{msg:'Open the Spotify app on your phone once, then Roadie can play your music.'};
   const L=await spTracks();if(g!==gen)return;let pool=L.filter(t=>!spUsed.has(t.uri));if(pool.length<it.n){spUsed.clear();pool=L.slice()}
   const pick=[];while(pick.length<it.n&&pool.length)pick.push(...pool.splice(Math.floor(Math.random()*pool.length),1));pick.forEach(t=>spUsed.add(t.uri));
-  const facts=await Promise.all(pick.map(t=>Promise.race([artistFact(t),pause(6000).then(()=>'')]).catch(()=>'')));if(g!==gen)return;
-  const out=[];pick.forEach((t,i)=>{const f=facts[i];out.push({kind:'speech',sec:'break',title:t.name,sub:t.artists,brk:1,parts:[`${i?'And next':'Music time. Here’s'}: ${t.name}, by ${t.artists}.${f?' '+f:''}`]},{kind:'spot1',sec:'break',title:t.name,sub:t.artists,uri:t.uri,dur:t.dur,dev:d.id,secs:Math.round((t.dur||210000)/1000)})});
+  const facts=await Promise.all(pick.map(t=>Promise.race([artistFact(t),pause(9000).then(()=>'')]).catch(()=>'')));if(g!==gen)return;
+  const out=[];pick.forEach((t,i)=>{const f=facts[i];out.push({kind:'speech',sec:'break',title:t.name,sub:t.artists,brk:1,parts:f?[`${i?'Next':'Music time. First'}, a song from ${t.artists}.`,...(f.match(/[^.!?]+[.!?]+/g)||[f]).reduce((a,x)=>{const l=a[a.length-1];l&&l.split(' ').length<45?a[a.length-1]=l+' '+x.trim():a.push(x.trim());return a},[]),`Here’s ${t.name}.`]:[`${i?'And next':'Music time. Here’s'}: ${t.name}, by ${t.artists}.`]},{kind:'spot1',sec:'break',title:t.name,sub:t.artists,uri:t.uri,dur:t.dur,dev:d.id,secs:Math.round((t.dur||210000)/1000)})});
   Q.splice(qi,1,...out);load(qi)}
 async function spotOne(it,g){it.t0=Date.now();it.ok=false;it.warned=false;spotLive=true;const end=async()=>{clearTimeout(spotT);await spotStop();if(g===gen)next()};
   const tick=async()=>{if(g!==gen||!spotLive)return;try{const s=await sp('/me/player'),x=s?.item;

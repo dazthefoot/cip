@@ -1,6 +1,110 @@
 {
  "subjects": [
   {
+   "date": "2026-12-23",
+   "subject": "Changing Futures homeless service in Nottingham",
+   "title": "Changing Futures: the navigators who walk through the doors",
+   "paras": [
+    "Last year, almost seven thousand households in Nottingham went to the council for help because they were homeless or about to be. In twenty eighteen the figure was four thousand eight hundred. On any given night the street counts usually find somewhere between forty and sixty people sleeping rough in the city, and by one council measure Nottingham has the highest rate of rough sleeping of any of England's big core cities. Behind those numbers is a smaller group the system has always struggled to reach, and this is the story of a Nottingham programme built just for them. It's called Changing Futures.",
+    "Here's the problem it was set up to fix. Some people aren't just homeless. They're also living with mental ill health, or problems with drink or drugs, or domestic abuse, or a revolving door into court and prison, often several of these at once. The jargon is severe and multiple disadvantage. Every one of those problems has its own service, with its own rules, waiting lists and appointment letters. For someone sleeping in a doorway, juggling five of them is close to impossible. People fall through the gaps and end up in A and E, in police cells and back on the street, at a great cost to them and to everyone else.",
+    "Nottingham had already been working on this for years through a project called Opportunity Nottingham, which closed in the summer of twenty twenty two. As it wound down, the government was launching Changing Futures, a national programme led by the housing ministry alongside the health, work, home office and justice departments, with the National Lottery Community Fund helping pay for the first phase. Fifteen areas were chosen, and Nottingham was one of them. The bid came from the city's health and care partnership with the city council, the local N H S mental health trust and Opportunity Nottingham, and it won more than three and a half million pounds over three years. Changing Futures Nottingham began in February twenty twenty two and took on the people Opportunity Nottingham had been supporting.",
+    "The heart of it is a person called a navigator. Instead of sending someone off to six different offices, a navigator sticks with them and goes through the doors alongside them. In Nottingham the navigators are employed by the housing charity Framework, by Juno Women's Aid, by the charity P O W and by Al-Hurraya. Around them sit specialist workers based inside the services people struggle with, in G P practices, probation, housing aid, mental health and adult social care, plus peer mentors who have been through it themselves. People can refer themselves, and a board of people with lived experience helps steer the work.",
+    "An early report by Framework, covering the first year and a bit, found the service had supported one hundred and eighty people, and nearly seven in ten were homeless when they were referred. It also told individual stories. One woman, referred by Juno, went through a detox, stayed off alcohol, got out of an abusive relationship and was signed off after eight months, although her housing still wasn't sorted. And two of the peer mentors moved on into paid jobs.",
+    "The national picture is encouraging too. The government's final evaluation, published in December twenty twenty five, followed people for about a year after they joined. The share who had recently been homeless fell from sixty two per cent to forty nine. Rough sleeping fell from thirty per cent to sixteen. Trips to A and E, ambulance call outs and violent crime against them all fell sharply too. Caseworkers only carry around seven to twelve people each, which is a big part of why it works, and also why it isn't cheap.",
+    "So what now? The first phase ended in March twenty twenty six, and Nottingham was picked again for a second phase running to twenty twenty nine, one of eighteen areas sharing about fifty six million pounds over three years. But the money is shrinking. The city's share drops from almost two and a half million pounds in twenty twenty five to just under one point seven million by the end. In a consultation this summer the council proposed keeping the core navigators, the specialist team and the peer support, putting more money into women's services and services for ethnic minority communities, and halving some of the specialist hospital and mental health posts from January. A decision was due in the autumn, and I couldn't find a public record of the final outcome.",
+    "The evidence says it helps, and the money says it will be leaner, with the independent advocacy service already gone since June. But the idea at the centre of Changing Futures is a simple one. For someone with every door shut, the best help is often one person who doesn't give up and walks through those doors with them. In Nottingham, for now, those people are still there."
+   ],
+   "sources": [
+    {
+     "label": "GOV.UK, Changing Futures",
+     "url": "https://gov.uk/government/collections/changing-futures"
+    },
+    {
+     "label": "GOV.UK, Changing Futures evaluation",
+     "url": "https://www.gov.uk/government/publications/evaluation-of-the-changing-futures-programme/changing-futures-infographics-text-version"
+    },
+    {
+     "label": "Nottingham City Council consultation",
+     "url": "https://www.nottinghamcity.gov.uk/media/m15lqfxu/changing-futures-consultation-background-information-july-2026.pdf"
+    },
+    {
+     "label": "Nottinghamshire Healthcare NHS Trust",
+     "url": "https://www.nottinghamshirehealthcare.nhs.uk/latest-news/nottingham-awarded-over-35m-in-funding-to-support-disadvantaged-people-4586"
+    },
+    {
+     "label": "Health and Care Notts",
+     "url": "https://healthandcarenotts.co.uk/?p=8830"
+    },
+    {
+     "label": "Framework interim report",
+     "url": "https://www.frameworkha.org/app/uploads/2025/12/Changing-Futures-Interim-Report-2023.pdf"
+    },
+    {
+     "label": "Hits Radio / LDRS",
+     "url": "https://www.hellorayo.co.uk/hits-radio/east-midlands/news/almost-7000-nottingham-households-sought-homeless-support-last-year"
+    },
+    {
+     "label": "West Bridgford Wire",
+     "url": "https://westbridgfordwire.com/?p=302489"
+    }
+   ],
+   "podcast": {
+    "show": "Going Beyond: Homeless Link Practice Podcast",
+    "t": "Multi-disciplinary Team meetings (MDTs)",
+    "s": 2037,
+    "u": "https://mcdn.podbean.com/mf/web/htarn7z4nsdrcqiw/Effective_MDTs9lasv.mp3"
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "subject": "Hubergroup Connect UV inks",
+   "title": "From a Bavarian licence to LED light: hubergroup's UV inks",
+   "paras": [
+    "In seventeen sixty five, a man called Mathias Mittermayr was given permission to make and sell printing ink. His daughter married a Georg Huber, the business moved to Munich in eighteen oh six, and their son Michael ran it for more than forty years. Two and a half centuries later the company is hubergroup, one of the world's big ink makers, with about three thousand staff and sales of around seven hundred and forty million euros in twenty twenty four, according to Ink World. Not bad for a firm older than the United States. Today's story is about where that long history has got to in U V inks.",
+    "First, a quick reminder of why U V matters. A conventional offset ink dries slowly, by soaking in and oxidising, so you need spray powder and time before you can turn or finish a sheet. A U V ink doesn't dry at all, it cures. Photoinitiators in the ink react to ultraviolet light and the ink sets hard in a fraction of a second. Sheets come off the delivery ready to cut, crease and glue, with better rub resistance and no powder. For packaging printers, and for anyone printing on plastics or foil, that's a big deal.",
+    "The catch has always been the lamps. Traditional U V used mercury lamps, which run hot, use a lot of power, give off ozone and need warming up. Then came lower energy systems, such as iron doped lamps and Komori's H U V, and hubergroup worked with Komori on a version of its inks for that dryer. Then came L E D. Printing Impressions summed up the appeal: L E D lamps use less energy, run cooler, contain no mercury, make no ozone and switch on instantly. But they cure over a narrow band of light, so the ink has to be built for them. A mercury lamp can cure an L E D ink, but an L E D lamp can't cure an ordinary U V ink.",
+    "That's the problem hubergroup's current range sets out to solve. Its U V offset family is called NewV, and for sheetfed there are two main series. NewV set H S is for the low energy lamp types, and NewV set L E D is for L E D curing but also runs under the low energy systems. So a printer with a mix of presses, or one moving from one lamp type to another, can run one ink family across the lot. Hubergroup says both offer high colour strength, fast cure, good tolerance of fountain solution and a quick, stable ink and water balance. Those are the manufacturer's own claims, but they're the right things to be claiming.",
+    "The clearest step forward came in March twenty twenty four with NewV set U E L five thousand, which replaced two earlier series. It's for L E D and iron doped lamps, on coated and uncoated board and paper, works with the common roller types, and can print without alcohol in the damping. Against the older inks hubergroup claimed less build up on the impression cylinder, faster curing, quicker colour and water balance, lower dot gain and better rub resistance. It spent several weeks on test in Europe and North America before launch, and says printers in the Netherlands, Italy, Poland and Germany switched over.",
+    "Then in June this year came low tack versions of several NewV series, including NewV set L E D. Tack is the stickiness of the ink, and too much of it pulls fibres out of soft or uncoated paper. Hubergroup says the new versions flow just like the standard inks but cut picking, separate more cleanly and run more steadily at high speed. A year earlier, at the I S T U V Days in Germany, it showed NewV inks for newspaper presses and for metal decorating as well, so U V is now reaching well beyond the packaging hall.",
+    "There's also chemistry going on in the background. Photoinitiators are closely regulated, and when thirteen of them came off the European ink makers' approved list in twenty nineteen, hubergroup's U V product manager told Print Business it had reformulated four compounds to keep every ink compliant. That kind of quiet change matters to food and confectionery packaging customers, who want inks that cure fully and stay put. To check that, hubergroup also offers a test called NewV cure.",
+    "So what's the honest bottom line? The big gains over older U V inks are about fitting the newer lamps: inks that cure under L E D and low energy systems, so presses use less power and run cooler, and one family that covers several lamp types. Add steadier running, less build up and kinder behaviour on tricky papers. Most of the detail comes from hubergroup itself, so the proof is always on the press. But for a company that started with one man's licence in seventeen sixty five, it's still very much in the business of making ink that dries faster than anyone thought possible."
+   ],
+   "sources": [
+    {
+     "label": "hubergroup, NewV set",
+     "url": "https://www.hubergroup.com/us/en/print-solutions-division/applications/sheet-fed-offset-uv/product/newv-set"
+    },
+    {
+     "label": "hubergroup, low tack UV inks",
+     "url": "https://www.hubergroup.com/us/en/news/press-releases/detail/info/hubergroup-expands-its-uv-offset-portfolio-with-low-tack-ink-versions"
+    },
+    {
+     "label": "hubergroup, about",
+     "url": "https://www.hubergroup.com/us/en/company/about"
+    },
+    {
+     "label": "Presseportal, NewV set UEL 5000",
+     "url": "https://www.presseportal.de/en/pm/149971/5730856"
+    },
+    {
+     "label": "Presseportal, IST UV Days",
+     "url": "https://www.presseportal.de/en/pm/149971/6043314"
+    },
+    {
+     "label": "Ink World",
+     "url": "https://www.inkworldmagazine.com/top-company-profile/hubergroup-mhm-holding-gmbh/"
+    },
+    {
+     "label": "Print Business",
+     "url": "https://printbusiness.co.uk/ink-producers-adapt-to-photoinitiator-challenge/"
+    },
+    {
+     "label": "Printing Impressions",
+     "url": "https://www.piworld.com/article/with-led-uv-for-sheetfed-offset-the-wait-is-over/"
+    }
+   ]
+  },
+  {
    "date": "2026-12-22",
    "subject": "Vibe coding",
    "title": "The baker who cooked up his own software",

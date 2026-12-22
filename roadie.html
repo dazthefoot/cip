@@ -377,7 +377,7 @@ async function visit(){const k=vkey();if(!k)throw{msg:'Add your briefing key in 
   const L=[...now.map(x=>card(x)),...old.map(x=>card(x,true))];if(!L.length)throw{msg:'No briefing for today'};return L}
 /* saved: anything Darren liked, kept on this phone to play again later */
 let savedL=[];const sidOf=x=>x.kind==='pod'||x.kind==='audio'?x.kind+':'+x.id:'sp:'+x.title+'|'+String(x.parts?.[1]||x.parts?.[0]||'').slice(0,60);
-const isSaved=x=>!!x&&savedL.some(y=>y.sid===sidOf(x));const canSave=x=>!!x&&!x.show&&x.kind!=='radio'&&(x.kind==='pod'||x.kind==='audio'?!!x.url:!!x.parts?.length)&&x.title!=='Joke of the day';
+const isSaved=x=>!!x&&savedL.some(y=>y.sid===sidOf(x));const canSave=x=>!!x&&!x.show&&x.sec!=='break'&&x.kind!=='radio'&&(x.kind==='pod'||x.kind==='audio'?!!x.url:!!x.parts?.length)&&x.title!=='Joke of the day';
 kv.get('saved').then(v=>{savedL=Array.isArray(v)?v:[]}).catch(()=>{});
 async function toggleSave(x){if(!canSave(x))return;const id=sidOf(x);if(isSaved(x)){savedL=savedL.filter(y=>y.sid!==id);say('Removed from Saved.')}
   else{const{title,sub,parts,links,kind,url,secs,work,pod}=x;savedL=[{sid:id,title,sub:[sub,'saved '+dayMonth(iso(new Date()))].filter(Boolean).join(', '),parts,links,kind,url,secs,work,pod,id:x.id,from:secById(x.sec)?.name?.()||''},...savedL].slice(0,300);say('Saved. Find it under Saved.')}
@@ -410,7 +410,7 @@ function withBreaks(q){if(!spOn())return q;const o=[];let n=0;for(let i=0;i<q.le
   if(b&&a.sec!==b.sec&&!NOBREAK.has(a.sec)&&!NOBREAK.has(b.sec)&&++n%spEvery()===0)o.push({kind:'spot',sec:'break',title:'Music break',sub:spPlay().name,n:spSongs(),secs:spSongs()*210})}return o}
 let spotLive=false,spotT=0,spotStarted=false;
 async function spotStop(){clearTimeout(spotT);if(!spotLive)return;spotLive=false;await sp('/me/player/pause',{method:'PUT'}).catch(()=>{})}
-async function spotBreak(it,g){it.seen=[];it.k=0;try{const dv=(await sp('/me/player/devices'))?.devices||[],d=dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0];spLast='Devices: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+')').join(', ')||'none');
+async function spotCtx(it,g){it.seen=[];it.k=0;try{const dv=(await sp('/me/player/devices'))?.devices||[],d=dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0];spLast='Devices: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+')').join(', ')||'none');
     if(!d)throw{msg:'Open the Spotify app on your phone once, then Roadie can play your music.'};if(g!==gen)return;it.dev=d.id;it.sub='Starting Spotify on '+(d.name||'your phone');ui();spotLive=true;it.t0=Date.now();
     if(!spotStarted){await sp('/me/player/shuffle?state=true&device_id='+d.id,{method:'PUT'}).catch(()=>{});const t=spPlay().total||0;
       await sp('/me/player/play?device_id='+d.id,{method:'PUT',body:JSON.stringify({context_uri:'spotify:playlist:'+spPlay().id,...(t>1?{offset:{position:Math.floor(Math.random()*t)}}:{})})});spotStarted=true}
@@ -422,8 +422,45 @@ async function spotBreak(it,g){it.seen=[];it.k=0;try{const dv=(await sp('/me/pla
 function spotWait(it){if(it.ok||!it.t0)return;const w=Date.now()-it.t0;if(w>8000&&!it.warned){it.warned=true;it.sub='Spotify did not start. Tap Open Spotify, press play there, then come back to Roadie.';ui();say('Spotify did not start. Tap Open Spotify.')}
   if(w>150000){spotLive=false;clearTimeout(spotT);say('No music this time. Roadie carried on.');next()}}
 let spLast='';
+/* ---- music breaks with an introduction: Roadie picks the songs itself, says who they are, then plays that exact song ---- */
+let spList=null,spUsed=new Set(),spTick=null;
+async function spTracks(){if(spList)return spList;const P=spPlay(),k='sptr:'+P.id,c=await kv.get(k).catch(()=>null);if(c&&Date.now()-c.t<864e5&&c.L?.length)return spList=c.L;
+  const L=[];for(let o=0;o<1000;o+=100){const j=await sp(`/playlists/${P.id}/items?limit=100&offset=${o}&additional_types=track`);const I=j?.items||[];
+    for(const w of I){const t=w?.item||w?.track;if(t&&t.uri?.startsWith('spotify:track:')&&!t.is_local&&t.name)L.push({uri:t.uri,id:t.id,name:t.name,artist:(t.artists||[])[0]?.name||'',artists:(t.artists||[]).map(a=>a.name).join(' and '),aid:(t.artists||[])[0]?.id||'',dur:t.duration_ms||0})}
+    if(!j?.next||!I.length)break}
+  if(!L.length)throw{msg:'no tracks'};kv.set(k,{t:Date.now(),L}).catch(()=>{});return spList=L}
+const MUSIC=/\b(band|singer|musician|rapper|dj|disc jockey|duo|trio|group|producer|songwriter|composer|guitarist|vocalist|drummer|bassist|pianist|saxophonist|trumpeter|orchestra|ensemble|collective|electronic music|hip hop|record producer|mc)\b/i;
+const NOTMUSIC=/\b(footballer|cricketer|politician|actor|actress|novelist|painter|film|television series|tv series|album|song|single|village|city|town|river|company|footballer)\b/i;
+/* one or two plain sentences, no brackets, under about 40 words */
+function spoken(t,max=40){t=String(t||'').replace(/\s*\([^()]*\)/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').trim();
+  const S=t.match(/[^.!?]+(?:[.!?](?=\s+[A-Z]|$))/g)||[];let o='';for(const x of S){const n=(o+' '+x.trim()).trim();if(n.split(' ').length>max)break;o=n;if(o.split(' ').length>18)break}return o}
+async function artistFact(tr){const C=ls.get('spfact',{}),k=tr.aid||norm(tr.artist),c=C[k];if(c&&Date.now()-c.at<60*864e5)return c.t;let t='';
+  try{const A=(await feed('artists',NOTTS+'data/artists.json'))?.artists||[],a=A.find(x=>(x.keys||[]).includes(norm(tr.artist)));if(a?.paras?.length)t=spoken(a.paras[0],40)}catch{}
+  if(!t&&tr.artist)try{const T=['(band)','(musician)','(singer)','(rapper)','(DJ)','(group)',''].map(x=>(tr.artist+' '+x).trim());
+    const j=await wiki({titles:T.join('|'),redirects:1,prop:'extracts|description|pageprops',exintro:1,explaintext:1,exsentences:3,ppprop:'disambiguation'});const P=j.query?.pages||[],N=j.query?.normalized||[],R=j.query?.redirects||[];
+    const pageFor=ti=>{ti=N.find(n=>n.from===ti)?.to||ti;ti=R.find(n=>n.from===ti)?.to||ti;return P.find(p=>p.title===ti)};
+    for(const ti of T){const p=pageFor(ti);if(!p||p.missing||p.pageprops?.disambiguation!==undefined||!p.extract)continue;const d=(p.description||'')+' '+p.extract.slice(0,300);
+      if(MUSIC.test(p.description||'')||(!NOTMUSIC.test(p.description||'')&&MUSIC.test(p.extract.slice(0,250)))){t=spoken(p.extract,40);break}}}catch{}
+  C[k]={t,at:Date.now()};const E=Object.entries(C);ls.set('spfact',Object.fromEntries(E.slice(-500)));return t}
+/* turn a break into: intro, song, intro, song */
+async function spExpand(it,g){const dv=(await sp('/me/player/devices'))?.devices||[],d=dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0];
+  spLast='Devices: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+')').join(', ')||'none');if(!d)throw{msg:'Open the Spotify app on your phone once, then Roadie can play your music.'};
+  const L=await spTracks();if(g!==gen)return;let pool=L.filter(t=>!spUsed.has(t.uri));if(pool.length<it.n){spUsed.clear();pool=L.slice()}
+  const pick=[];while(pick.length<it.n&&pool.length)pick.push(...pool.splice(Math.floor(Math.random()*pool.length),1));pick.forEach(t=>spUsed.add(t.uri));
+  const facts=await Promise.all(pick.map(t=>Promise.race([artistFact(t),pause(6000).then(()=>'')]).catch(()=>'')));if(g!==gen)return;
+  const out=[];pick.forEach((t,i)=>{const f=facts[i];out.push({kind:'speech',sec:'break',title:t.name,sub:t.artists,brk:1,parts:[`${i?'And next':'Music time. Here’s'}: ${t.name}, by ${t.artists}.${f?' '+f:''}`]},{kind:'spot1',sec:'break',title:t.name,sub:t.artists,uri:t.uri,dur:t.dur,dev:d.id,secs:Math.round((t.dur||210000)/1000)})});
+  Q.splice(qi,1,...out);load(qi)}
+async function spotOne(it,g){it.t0=Date.now();it.ok=false;it.warned=false;spotLive=true;const end=async()=>{clearTimeout(spotT);await spotStop();if(g===gen)next()};
+  const tick=async()=>{if(g!==gen||!spotLive)return;try{const s=await sp('/me/player'),x=s?.item;
+      if(x&&s.is_playing&&(x.uri===it.uri||it.warned&&!it.ok)){if(x.uri!==it.uri)it.uri=x.uri;it.ok=true;it.sub=x.name+', '+(x.artists||[]).map(a=>a.name).join(' and ');it.p=s.progress_ms/(x.duration_ms||1);ui();
+        const left=(x.duration_ms||0)-(s.progress_ms||0);if(left<5000){clearTimeout(spotT);spotT=setTimeout(end,Math.max(0,left-400));return}}
+      else if(it.ok&&(!x||x.uri!==it.uri||!s.is_playing&&(s.progress_ms||0)<3000))return end();else spotWait(it)}catch(e){spLast='Player check: '+(e.status||'')+' '+(e.msg||'');spotWait(it)}
+    if(g===gen&&spotLive)spotT=setTimeout(tick,3000)};spTick=tick;
+  try{await sp('/me/player/play?device_id='+it.dev,{method:'PUT',body:JSON.stringify({uris:[it.uri]})});spotT=setTimeout(tick,1500)}
+  catch(e){spLast='Play: '+(e.status||'')+' '+(e.msg||'');if(g!==gen)return;it.t0=Date.now()-8001;it.warned=false;spotWait(it);if(!it.warned){it.warned=true;it.sub=(e.msg||'Spotify could not play.')+' Tap Open Spotify, press play, then come back, or tap Next.';ui()}spotT=setTimeout(tick,3000)}}
+async function spotBreak(it,g){if(it.kind==='spot1')return spotOne(it,g);try{return await spExpand(it,g)}catch(e){if(g!==gen)return;spLast=(spLast?spLast+'. ':'')+'Song list: '+(e.status||'')+' '+(e.msg||'');return spotCtx(it,g)}}
 function spotToggle(){const it=Q[qi];playing=!playing;sp('/me/player/'+(playing?'play':'pause')+'?device_id='+(it?.dev||''),{method:'PUT'}).catch(()=>{});ui()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&spotLive){clearTimeout(spotT);const it=Q[qi];if(it?.kind==='spot'){spotLive=false;spotBreak2(it)}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&spotLive){clearTimeout(spotT);const it=Q[qi];if(it?.kind==='spot1'&&spTick)spTick();else if(it?.kind==='spot'){spotLive=false;spotBreak2(it)}}});
 function spotBreak2(it){/* back on screen: check straight away rather than waiting for the timer */const g=gen;spotLive=true;const tick=async()=>{if(g!==gen||!spotLive)return;try{const s=await sp('/me/player');const x=s?.item;if(x?.id&&!it.seen.includes(x.id)){it.seen.push(x.id);if(it.seen.length>it.n){await spotStop();if(g===gen)next();return}}}catch{}if(g===gen&&spotLive)spotT=setTimeout(tick,3000)};tick()}
 async function drawSp(msg){const t=ls.get('sp',null),b=$('sp-box');if(!t?.refresh){b.innerHTML=`<button class="full" id="sp-go">Connect Spotify</button>`;$('sp-go').onclick=spLogin;$('sp-msg').textContent=msg||'';return}
   const P=spPlay();b.innerHTML=`<p>Connected${t.name?' as '+esc(t.name):''}.</p><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0">Music breaks on<input type="checkbox" class="sw" id="sp-on" ${set.spOn!==false?'checked':''}></label>
@@ -521,7 +558,7 @@ function speakFrom(i){const g=++gen,it=Q[qi];hushSpeech();if(!synth){say('This b
 async function src(url){const b=await kv.get('audio:'+url);if(objUrl){URL.revokeObjectURL(objUrl);objUrl=''}return b?(objUrl=URL.createObjectURL(b)):url}
 const playAu=()=>{starting=true;const p=au.play();return(p||Promise.resolve()).then(()=>{starting=false;return true},e=>{starting=false;if(e?.name==='NotAllowedError'){playing=false;ui();say('Tap Play to carry on.');return true}return e?.name==='AbortError'})};
 async function load(i,first){
-  const g=++gen;hushSpeech();qi=i;const it=Q[i];if(!it)return finish();playing=true;media(it);if(spotLive&&it.kind!=='spot')spotStop();if(it.kind==='spot'){au.pause();ui();return spotBreak(it,g)}
+  const g=++gen;hushSpeech();qi=i;const it=Q[i];if(!it)return finish();playing=true;media(it);if(spotLive&&!/^spot/.test(it.kind))spotStop();if(/^spot/.test(it.kind)){au.pause();ui();return spotBreak(it,g)}
   it.file=null;if(it.kind==='speech'){it.bits||=bits(it.parts);si=0;if(!first||!au.src){au.loop=true;au.src=HUSH}playAu();ui();if(useAz(it)){try{it.file=await voiceFile(it)}catch(e){it.noAz=true;if(e.status===401||e.status===403)azOut=azWhy(e);if(g===gen)say(azWhy(e)+' Using the iPhone voice.')}if(g!==gen)return}if(!it.file)return speakFrom(0)}
   si=0;ui();
   let u;if(it.file){if(objUrl)URL.revokeObjectURL(objUrl);u=objUrl=URL.createObjectURL(it.file)}else u=it.kind==='audio'?await src(it.url):it.url;if(g!==gen)return;
@@ -532,27 +569,27 @@ function broken(g){if(g!==gen)return;const it=Q[qi];it.bad=true;fails++;say(it.k
 const next=()=>{const it=Q[qi];if(it?.kind==='pod'&&!au.ended&&!it.bad)podSkip(it);/* end on the artist list and leave it on screen */if(it?.picks&&qi+1>=Q.length){gen++;playing=false;hushSpeech();au.pause();si=0;return ui()}if(it?.id&&it.kind==='audio'){const h=ls.get('heard',[]).filter(x=>x!==it.id);h.push(it.id);ls.set('heard',h.slice(-200))}qi+1<Q.length?load(qi+1):finish()};
 function finish(t){spotStop();gen++;playing=false;hushSpeech();au.pause();$('player').hidden=true;$('mini').hidden=true;Q=[];qi=-1;wake?.release?.().catch(()=>{});wake=null;say(t||'That’s everything. Safe travels.');drawProg();if(trip){fill('podcasts');fill('subject')}}
 au.onended=()=>{if(Q[qi]?.kind==='pod')podDone(Q[qi]);if(Q[qi]&&!tts(Q[qi])&&playing){fails=0;next()}};
-au.onerror=()=>{if(Q[qi]&&!tts(Q[qi])&&Q[qi].kind!=='spot'&&playing&&!starting)broken(gen)};
-au.onplaying=()=>{if(Q[qi]&&!tts(Q[qi])&&Q[qi].kind!=='spot'){playing=true;tick0=Date.now();ui()}};
-au.onpause=()=>{if(Q[qi]&&!tts(Q[qi])&&Q[qi].kind!=='spot'&&playing&&!au.ended&&!starting){playing=false;ui()}};
+au.onerror=()=>{if(Q[qi]&&!tts(Q[qi])&&!/^spot/.test(Q[qi].kind)&&playing&&!starting)broken(gen)};
+au.onplaying=()=>{if(Q[qi]&&!tts(Q[qi])&&!/^spot/.test(Q[qi].kind)){playing=true;tick0=Date.now();ui()}};
+au.onpause=()=>{if(Q[qi]&&!tts(Q[qi])&&!/^spot/.test(Q[qi].kind)&&playing&&!au.ended&&!starting){playing=false;ui()}};
 let podT=0;au.ontimeupdate=()=>{const it=Q[qi];if(!it||tts(it))return;if(it.kind==='pod'&&it.ready&&!au.ended&&Math.abs(au.currentTime-podT)>5){podT=au.currentTime;au.duration-podT<90?podDone(it):podKeep(it,podT)}
   if(it.kind==='radio'&&playing){const n=Date.now(),d=(n-tick0)/1000;if(d>=1){tick0=n;if(d<90)radioLeft-=d}if(radioLeft<=0&&!it.last){fails=0;return next()}}
   prog()};
-function toggle(){const it=Q[qi];if(!it)return;if(it.kind==='spot')return spotToggle();if(playing){playing=false;if(tts(it)){gen++;hushSpeech()}au.pause();ui()}
+function toggle(){const it=Q[qi];if(!it)return;if(/^spot/.test(it.kind))return spotToggle();if(playing){playing=false;if(tts(it)){gen++;hushSpeech()}au.pause();ui()}
   else{if(tts(it)&&useAz(it))return load(qi);playing=true;if(tts(it)){playAu();speakFrom(si)}else if(it.kind==='radio'){tick0=Date.now();au.src=it.url;playAu().then(o=>o||broken(gen))}else playAu();ui();lockScreen()}}
 function back(){const it=Q[qi];if(!it)return;playing=true;if(tts(it)){if(si===0&&qi>0)return load(qi-1);return speakFrom(Math.max(0,si-1))}if((it.kind==='audio'||it.kind==='pod'||it.file)&&au.currentTime>3){au.currentTime=Math.max(0,au.currentTime-15);if(au.paused)playAu();return ui()}if(qi>0)load(qi-1)}
 async function lockScreen(){try{if(!wake||wake.released)wake=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing)lockScreen()});
 function media(it){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:it.work?'My work':it.title,artist:'Roadie'});const h={play:()=>playing||toggle(),pause:()=>playing&&toggle(),nexttrack:()=>Q[qi]?.kind==='pod'?another():next(),previoustrack:back};for(const k in h)navigator.mediaSession.setActionHandler(k,h[k])}catch{}}
-function begin(q){if(!q.length)return;spotStarted=false;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+function begin(q){if(!q.length)return;spotStarted=false;spList=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   $('msg').hidden=true;Q=q;fails=0;playing=true;
   /* both must be started by this tap, or the iPhone blocks them later */
   au.loop=true;au.src=HUSH;au.play().catch(()=>{});if(synth&&q[0].kind!=='speech'&&q.some(x=>x.kind==='speech')){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}
   $('player').hidden=false;lockScreen();load(0,true);ready(Q)}
-function prog(){const it=Q[qi];let p=0;if(!it)return;if(tts(it))p=it.bits?si/it.bits.length:0;else if(it.kind==='radio')p=it.last?0:1-radioLeft/it.secs;else if(it.kind==='spot')p=(it.k||0)/it.n;else p=au.currentTime/(au.duration||it.secs);$('prog').style.width=Math.min(100,Math.max(0,p*100))+'%'}
-function ui(){const it=Q[qi];if(!it)return;const S=secById(it.sec);$('n-sec').textContent=it.kind==='spot'?'Music break':S?S.name():'';$('n-t').textContent=it.title;$('n-s').textContent=it.sub||'';$('pp').textContent=playing?'Pause':'Play';
+function prog(){const it=Q[qi];let p=0;if(!it)return;if(tts(it))p=it.bits?si/it.bits.length:0;else if(it.kind==='radio')p=it.last?0:1-radioLeft/it.secs;else if(it.kind==='spot1')p=it.p||0;else if(it.kind==='spot')p=(it.k||0)/it.n;else p=au.currentTime/(au.duration||it.secs);$('prog').style.width=Math.min(100,Math.max(0,p*100))+'%'}
+function ui(){const it=Q[qi];if(!it)return;const S=secById(it.sec);$('n-sec').textContent=it.sec==='break'?'Music break':S?S.name():'';$('n-t').textContent=it.title;$('n-s').textContent=it.sub||'';$('pp').textContent=playing?'Pause':'Play';
   const n=Q[qi+1];$('next').textContent=n?'Next: '+n.title:'';$('prev').textContent=tts(it)?'Again':'Back 15s';
-  const l=it.picks?picksHtml(it.picks):linksHtml(it.links);if($('n-l').innerHTML!==l)$('n-l').innerHTML=l;drawKeep();const P=it.kind==='pod';$('spgo').hidden=it.kind!=='spot';$('fwd').hidden=$('another').hidden=!P;$('skip').hidden=P;$('skipsec').hidden=!Q.slice(qi+1).some(x=>x.sec!==it.sec);
+  const l=it.picks?picksHtml(it.picks):linksHtml(it.links);if($('n-l').innerHTML!==l)$('n-l').innerHTML=l;drawKeep();const P=it.kind==='pod';$('spgo').hidden=!/^spot/.test(it.kind);$('fwd').hidden=$('another').hidden=!P;$('skip').hidden=P;$('skipsec').hidden=!Q.slice(qi+1).some(x=>x.sec!==it.sec);
   $('mini').textContent=(playing?'Playing: ':'Paused: ')+it.title;$('mini').hidden=!$('player').hidden;prog()}
 
 
@@ -675,7 +712,7 @@ $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let
   else if(v=g('mv')){const[i,d]=v.split(':'),o=ordered().map(s=>s.id),a=o.indexOf(i),b=a+ +d;[o[a],o[b]]=[o[b],o[a]];set.order=o;saveSet();drawProg()}};
 $('secs').onchange=e=>{const i=e.target.dataset.on;if(i){set.off=e.target.checked?set.off.filter(x=>x!==i):[...set.off,i];saveSet();drawProg()}};
 $('start').onclick=()=>begin(queue());$('pp').onclick=toggle;$('skip').onclick=()=>{fails=0;Q[qi]&&next()};$('prev').onclick=back;$('skipsec').onclick=skipSection;$('keep').onclick=()=>toggleSave(Q[qi]);
-$('secs').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;e.stopImmediatePropagation();const[id,k]=b.dataset.save.split(':'),x=data[id]?.items?.[+k];if(x)toggleSave(x).then(()=>fill(id))},true);$('another').onclick=another;$('spgo').onclick=()=>{location.href='spotify:playlist:'+spPlay().id};$('fwd').onclick=()=>{if(Q[qi]?.kind==='pod')au.currentTime=Math.min((au.duration||1e9)-1,au.currentTime+30)};
+$('secs').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;e.stopImmediatePropagation();const[id,k]=b.dataset.save.split(':'),x=data[id]?.items?.[+k];if(x)toggleSave(x).then(()=>fill(id))},true);$('another').onclick=another;$('spgo').onclick=()=>{const it=Q[qi];location.href=it?.kind==='spot1'?it.uri:'spotify:playlist:'+spPlay().id};$('fwd').onclick=()=>{if(Q[qi]?.kind==='pod')au.currentTime=Math.min((au.duration||1e9)-1,au.currentTime+30)};
 $('secs').addEventListener('change',e=>{const p=e.target.dataset.pod;if(!p)return;e.stopImmediatePropagation();set.podsOff=podOff().filter(i=>i!==p);if(!e.target.checked)set.podsOff.push(p);saveSet();fill('podcasts')},true);
 $('secs').addEventListener('click',e=>{if(e.target.closest('[data-podback]')){ls.set('heard',ls.get('heard',[]).filter(x=>!String(x).startsWith('pod:')));ls.set('podskip',{});return fill('podcasts')}const k=e.target.closest('[data-done]')?.dataset.done;if(k==null)return;podDone(data.podcasts.items[k]);fill('podcasts')});
 $('end').onclick=()=>finish('Stopped.');$('hide').onclick=()=>{$('player').hidden=true;ui()};$('mini').onclick=()=>{$('player').hidden=false;ui()};

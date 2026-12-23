@@ -1024,6 +1024,32 @@
      "u": "https://www.buzzsprout.com/1993174/episodes/14047997-season-2-ep-6-transforming-homelessness-support.mp3"
     }
    ]
+  },
+  {
+   "id": "colour",
+   "name": "Color Mentor",
+   "about": "Long interviews on colour science and colour grading. Episodes run well over an hour",
+   "feed": "https://feeds.transistor.fm/color-mentor",
+   "eps": [
+    {
+     "t": "Interview with Andrew Stockman and Andy Rider",
+     "d": "2026-03-28",
+     "s": 6156,
+     "u": "https://media.transistor.fm/5fe92643/3a05f754.mp3"
+    },
+    {
+     "t": "Charles Poynton Interview",
+     "d": "2026-01-31",
+     "s": 6819,
+     "u": "https://media.transistor.fm/535c3a06/dc2b27ae.mp3"
+    },
+    {
+     "t": "Interview with Richard Muller, part 2",
+     "d": "2025-10-13",
+     "s": 5540,
+     "u": "https://media.transistor.fm/77204e21/d26ed059.mp3"
+    }
+   ]
   }
  ]
 }

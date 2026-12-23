@@ -436,7 +436,7 @@ async function sp(path,opt={}){const t=await spToken();if(!t)throw{msg:'Connect 
 const spBack=(async()=>{const q=new URLSearchParams(location.search),c=q.get('code'),st=q.get('state'),er=q.get('error');if(!c&&!er)return;history.replaceState(null,'',location.pathname);
   const v=ls.get('spv',null);ls.set('spv',null);if(er||!v||v.st!==st)return'Spotify was not connected.';
   try{await spTokens({grant_type:'authorization_code',code:c,redirect_uri:SPR,code_verifier:v.v});const me=await sp('/me').catch(()=>null);ls.set('sp',{...ls.get('sp',{}),name:me?.display_name||''});if(!set.spPlay)try{const p=await sp('/playlists/'+MYPL.id);set.spPlay={id:MYPL.id,name:p.name,total:(p.items||p.tracks)?.total||0};saveSet()}catch{}return'Spotify is connected. Music breaks are on, using '+spPlay().name+'.'}catch{return'Spotify did not connect. Try again in Setup.'}})();
-const NOBREAK=new Set(['music','saved']),spEvery=()=>+set.spEvery||1,spSongs=()=>+set.spSongs||1;
+const NOBREAK=new Set(['music','saved']),spEvery=()=>+set.spEvery||2,spSongs=()=>+set.spSongs||2;
 /* a music break after every section, or every other one, but not before the music links or saved items */
 /* ================= the radio show: a host who links the sections, keeps time and signs off ================= */
 const RS=()=>({links:set.rsLinks!==false,stings:set.rsStings!==false,home:set.rsHome!==false,tips:set.rsTips!==false});
@@ -505,7 +505,8 @@ async function spotCtx(it,g){it.seen=[];it.k=0;try{const dv=(await sp('/me/playe
         if(x&&s.is_playing){it.ok=true;it.sub=x.name+', '+(x.artists||[]).map(a=>a.name).join(' and ');ui()}else spotWait(it)}catch(e){spLast='Player check: '+(e.status||'')+' '+(e.msg||'');spotWait(it)}if(g===gen&&spotLive)spotT=setTimeout(tick,3000)};spotT=setTimeout(tick,1500)}
   catch(e){spLast='Play: '+(e.status||'')+' '+(e.msg||'');spotLive=false;if(g!==gen)return;it.sub=(e.msg||'Spotify could not play.')+' Tap Open Spotify, press play, then come back, or tap Next.';it.t0=Date.now();it.warned=true;ui();say(e.msg||'Spotify could not play.');spotLive=true;const g2=gen;const w=async()=>{if(g2!==gen||!spotLive)return;try{const s=await sp('/me/player');if(s?.is_playing&&s.item){it.ok=true;it.seen=[s.item.id];it.sub=s.item.name;ui();spotBreak2(it);return}}catch{}spotWait(it);if(g2===gen&&spotLive)spotT=setTimeout(w,3000)};spotT=setTimeout(w,3000)}}
 /* Spotify on the iPhone often sleeps in the background and ignores remote play */
-function spotWait(it){if(it.ok||!it.t0)return;const w=Date.now()-it.t0;if(w>8000&&!it.warned){it.warned=true;it.sub='Spotify did not start. Tap Open Spotify, press play there, then come back to Roadie.';ui();say('Spotify did not start. Tap Open Spotify.')}
+async function spReady(){if(!spOn())return;try{const dv=(await sp('/me/player/devices'))?.devices||[];if(!dv.some(x=>x.type==='Smartphone'))say('Tip: open Spotify for a moment and come back, so it’s ready for the music.')}catch{}}
+function spotWait(it){if(it.ok||!it.t0)return;const w=Date.now()-it.t0;if(w>8000&&!it.warned){it.warned=true;it.failed=true;it.sub='Spotify did not start. Tap Open Spotify, then come straight back. Roadie will start the music.';ui();say('Spotify did not start. Tap Open Spotify, then come back.')}
   if(w>150000){spotLive=false;clearTimeout(spotT);say('No music this time. Roadie carried on.');next()}}
 let spLast='';
 /* ---- music breaks with an introduction: Roadie picks the songs itself, says who they are, then plays that exact song ---- */
@@ -542,15 +543,29 @@ async function spExpand(it,g){const dv=(await sp('/me/player/devices'))?.devices
   if(RS().tips&&show.breaks++%3===2&&show.tips.size<8&&(show.tipped=(show.tipped||0))<2){const tip=await Promise.race([gigTip(),pause(8000).then(()=>null)]);if(g!==gen)return;if(tip){pick[pick.length-1]=tip;show.tipped++}}
   const facts=await Promise.all(pick.map(t=>Promise.race([artistFact(t),pause(9000).then(()=>'')]).catch(()=>'')));if(g!==gen)return;
   const out=[];pick.forEach((t,i)=>{const f=facts[i],tp=t.tip;out.push({kind:'speech',sec:'break',title:t.name,sub:t.artists,brk:1,parts:tp?[tipLine(t,tp),...(f?(f.match(/[^.!?]+[.!?]+/g)||[f]).reduce((a,x)=>{const l=a[a.length-1];l&&l.split(' ').length<45?a[a.length-1]=l+' '+x.trim():a.push(x.trim());return a},[]):[]),`Here’s ${t.name}.`]:f?[`${i?'And next, a song from':'Here’s a song from'} ${t.artists}.`,...(f.match(/[^.!?]+[.!?]+/g)||[f]).reduce((a,x)=>{const l=a[a.length-1];l&&l.split(' ').length<45?a[a.length-1]=l+' '+x.trim():a.push(x.trim());return a},[]),`Here’s ${t.name}.`]:[`${i?'And next, ':'Here’s '}${t.name}, by ${t.artists}.`]},{kind:'spot1',sec:'break',title:t.name,sub:t.artists,artists:t.artists,uri:t.uri,dur:t.dur,dev:d.id,secs:Math.round((t.dur||210000)/1000)})});
+  if(set.spTogether!==false&&out.length>2){const sp1=out.filter(x=>x.kind==='spot1'),N=sp1.length,W=['','One','Two','Three','Four','Five','Six'],P=[];
+    if(N>1)P.push(`${W[N]||N} songs coming up, back to back.`);
+    out.filter(x=>x.kind==='speech').forEach((x,k)=>{const L=x.parts.slice(),t=sp1[k],lead=k===0?'First':k===N-1?'And to finish':'Then';
+      if(/^Here’s a song from |^And next, a song from /.test(L[0]))L[0]=L[0].replace(/^(Here’s|And next,) a song from/,lead+', a song from');
+      else if(/^(Here’s|And next, )/.test(L[0])&&L.length===1)L[0]=`${lead}, ${t.title}, by ${t.artists}.`;
+      if(L.length>1&&/^Here’s /.test(L[L.length-1]))L[L.length-1]=`That one’s called ${t.title}.`;P.push(...L)});
+    P.push(`Here we go, starting with ${sp1[0].title}.`);
+    out.splice(0,out.length,{kind:'speech',sec:'break',title:'Music break',sub:sp1.map(x=>x.title).join(', '),brk:1,parts:P},
+      {kind:'spot1',sec:'break',title:sp1[0].title,sub:sp1[0].artists,artists:sp1[0].artists,uri:sp1[0].uri,uris:sp1.map(x=>x.uri),songs:sp1.map(x=>({name:x.title,artists:x.artists})),dev:d.id,secs:sp1.reduce((a,x)=>a+x.secs,0)})}
   Q.splice(qi,1,...out);load(qi)}
-async function spotOne(it,g){it.t0=Date.now();it.ok=false;it.warned=false;spotLive=true;const end=async()=>{clearTimeout(spotT);await spotStop();if(g===gen)next()};
-  const tick=async()=>{if(g!==gen||!spotLive)return;try{const s=await sp('/me/player'),x=s?.item;
-      if(x&&s.is_playing&&(x.uri===it.uri||it.warned&&!it.ok)){if(x.uri!==it.uri)it.uri=x.uri;it.ok=true;show.lastSong={name:x.name,artists:(x.artists||[]).map(a=>a.name).join(' and ')};it.sub=x.name+', '+(x.artists||[]).map(a=>a.name).join(' and ');it.p=s.progress_ms/(x.duration_ms||1);ui();
-        const left=(x.duration_ms||0)-(s.progress_ms||0);if(left<5000){clearTimeout(spotT);spotT=setTimeout(end,Math.max(0,left-400));return}}
-      else if(it.ok&&(!x||x.uri!==it.uri||!s.is_playing&&(s.progress_ms||0)<3000))return end();else spotWait(it)}catch(e){spLast='Player check: '+(e.status||'')+' '+(e.msg||'');spotWait(it)}
+async function spotOne(it,g){it.t0=Date.now();it.ok=false;it.warned=false;it.uris=it.uris||[it.uri];it.tries=0;spotLive=true;const last=it.uris[it.uris.length-1];
+  const end=async()=>{clearTimeout(spotT);await spotStop();if(g===gen)next()};
+  const play=()=>sp('/me/player/play?device_id='+it.dev,{method:'PUT',body:JSON.stringify({uris:it.uris})});
+  const tick=async()=>{if(g!==gen||!spotLive)return;try{const s=await sp('/me/player'),x=s?.item,k=x?it.uris.indexOf(x.uri):-1;
+      if(x&&s.is_playing&&(k>=0||it.warned&&!it.ok)){if(k<0){it.uris=[x.uri]}it.ok=true;it.failed=false;const nm=(x.artists||[]).map(a=>a.name).join(' and ');show.lastSong={name:x.name,artists:nm};it.title=x.name;it.sub=nm+(it.uris.length>1?` · song ${Math.max(1,k+1)} of ${it.uris.length}`:'');
+        const pos=Math.max(0,k);it.p=(pos+(s.progress_ms||0)/(x.duration_ms||1))/it.uris.length;ui();
+        const left=(x.duration_ms||0)-(s.progress_ms||0);if((x.uri===last||it.uris.length===1)&&left<5000){clearTimeout(spotT);spotT=setTimeout(end,Math.max(0,left-400));return}}
+      else if(it.ok&&(!x||k<0||!s.is_playing&&x.uri===last&&(s.progress_ms||0)<3000))return end();
+      else{if(it.failed&&!it.ok&&Date.now()-(it.retry||0)>5000&&it.tries<20){it.retry=Date.now();it.tries++;await play().then(()=>{it.failed=false;it.t0=Date.now()}).catch(()=>{})}spotWait(it)}}
+    catch(e){spLast='Player check: '+(e.status||'')+' '+(e.msg||'');spotWait(it)}
     if(g===gen&&spotLive)spotT=setTimeout(tick,3000)};spTick=tick;
-  try{await sp('/me/player/play?device_id='+it.dev,{method:'PUT',body:JSON.stringify({uris:[it.uri]})});spotT=setTimeout(tick,1500)}
-  catch(e){spLast='Play: '+(e.status||'')+' '+(e.msg||'');if(g!==gen)return;it.t0=Date.now()-8001;it.warned=false;spotWait(it);if(!it.warned){it.warned=true;it.sub=(e.msg||'Spotify could not play.')+' Tap Open Spotify, press play, then come back, or tap Next.';ui()}spotT=setTimeout(tick,3000)}}
+  try{await play();spotT=setTimeout(tick,1500)}
+  catch(e){spLast='Play: '+(e.status||'')+' '+(e.msg||'');if(g!==gen)return;it.failed=true;it.retry=Date.now();it.t0=Date.now()-8001;it.warned=true;it.sub='Spotify is asleep. Tap Open Spotify, then come straight back. Roadie will start the music.';ui();say('Spotify is asleep. Tap Open Spotify, then come back.');spotT=setTimeout(tick,3000)}}
 async function spotBreak(it,g){if(it.kind==='spot1')return spotOne(it,g);try{return await spExpand(it,g)}catch(e){if(g!==gen)return;spLast=(spLast?spLast+'. ':'')+'Song list: '+(e.status||'')+' '+(e.msg||'');return spotCtx(it,g)}}
 function spotToggle(){const it=Q[qi];playing=!playing;sp('/me/player/'+(playing?'play':'pause')+'?device_id='+(it?.dev||''),{method:'PUT'}).catch(()=>{});ui()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&spotLive){clearTimeout(spotT);const it=Q[qi];if(it?.kind==='spot1'&&spTick)spTick();else if(it?.kind==='spot'){spotLive=false;spotBreak2(it)}}});
@@ -559,11 +574,11 @@ async function drawSp(msg){const t=ls.get('sp',null),b=$('sp-box');if(!t?.refres
   const P=spPlay();b.innerHTML=`<p>Connected${t.name?' as '+esc(t.name):''}.</p><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0">Music breaks on<input type="checkbox" class="sw" id="sp-on" ${set.spOn!==false?'checked':''}></label>
   <p style="margin:8px 0"><b>Playlist:</b> ${P?esc(P.name)+` (${P.total||'?'} songs)`:'none chosen yet'}</p><button id="sp-list">Choose from my playlists</button><div id="sp-pl"></div>
   <label for="sp-link" style="margin-top:12px">Or paste a playlist link</label><input id="sp-link" autocomplete="off" placeholder="https://open.spotify.com/playlist/..."><button id="sp-use" style="margin-top:8px">Use this playlist</button>
-  <label for="sp-songs" style="margin-top:14px">Songs in each break</label><select id="sp-songs">${[1,2,3,4].map(n=>`<option ${spSongs()===n?'selected':''}>${n}</option>`).join('')}</select>
-  <label for="sp-every" style="margin-top:10px">How often</label><select id="sp-every"><option value="1" ${spEvery()===1?'selected':''}>After every section</option><option value="2" ${spEvery()===2?'selected':''}>After every other section</option></select>
+  <label for="sp-songs" style="margin-top:14px">Songs in each break</label><select id="sp-songs">${[1,2,3,4,5,6].map(n=>`<option ${spSongs()===n?'selected':''}>${n}</option>`).join('')}</select>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 4px">Introduce the songs first, then play them back to back (fewer app switches)<input type="checkbox" class="sw" id="sp-tog" ${set.spTogether!==false?'checked':''}></label><label for="sp-every" style="margin-top:10px">How often</label><select id="sp-every"><option value="1" ${spEvery()===1?'selected':''}>After every section</option><option value="2" ${spEvery()===2?'selected':''}>After every other section</option><option value="3" ${spEvery()===3?'selected':''}>After every third section</option></select>
   <button id="sp-chk" style="margin-top:16px">Check Spotify</button><p id="sp-diag" class="small" style="margin-top:8px;white-space:pre-wrap"></p><button id="sp-off" style="margin-top:16px">Disconnect Spotify</button>`;$('sp-msg').textContent=msg||'';
   const pick=async id=>{try{const p=await sp('/playlists/'+id);set.spPlay={id,name:p.name,total:(p.items||p.tracks)?.total||0};saveSet();drawSp('Playlist chosen.')}catch(e){$('sp-msg').textContent=e.msg||'That playlist could not be opened.'}};
-  $('sp-on').onchange=e=>{set.spOn=e.target.checked;saveSet()};$('sp-songs').onchange=e=>{set.spSongs=+e.target.value;saveSet()};$('sp-every').onchange=e=>{set.spEvery=+e.target.value;saveSet()};
+  $('sp-on').onchange=e=>{set.spOn=e.target.checked;saveSet()};$('sp-songs').onchange=e=>{set.spSongs=+e.target.value;saveSet()};$('sp-tog').onchange=e=>{set.spTogether=e.target.checked;saveSet()};$('sp-every').onchange=e=>{set.spEvery=+e.target.value;saveSet()};
   $('sp-use').onclick=()=>{const m=$('sp-link').value.match(/playlist[/:]([A-Za-z0-9]{22})/);m?pick(m[1]):($('sp-msg').textContent='That does not look like a playlist link.')};
   $('sp-list').onclick=async()=>{$('sp-pl').textContent='Loading';try{const L=(await sp('/me/playlists?limit=50'))?.items||[];$('sp-pl').innerHTML=L.filter(Boolean).map(p=>`<button data-pl="${esc(p.id)}" style="display:block;width:100%;text-align:left;margin-top:6px">${esc(p.name)}</button>`).join('')||'No playlists found.';$('sp-pl').onclick=e=>{const i=e.target.closest('[data-pl]')?.dataset.pl;if(i)pick(i)}}catch(e){$('sp-pl').textContent=e.msg||'Could not load your playlists.'}};
   $('sp-chk').onclick=async()=>{const o=$('sp-diag');o.textContent='Checking';const L=[];try{const dv=(await sp('/me/player/devices'))?.devices||[];L.push('Devices Spotify can see: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+(x.is_restricted?', restricted':'')+')').join(', ')||'none. Open the Spotify app and play something.'));
@@ -804,8 +819,8 @@ $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let
   else if(v=g('retry'))fill(v);
   else if(v=g('mv')){const[i,d]=v.split(':'),o=ordered().map(s=>s.id),a=o.indexOf(i),b=a+ +d;[o[a],o[b]]=[o[b],o[a]];set.order=o;saveSet();drawProg()}};
 $('secs').onchange=e=>{const i=e.target.dataset.on;if(i){set.off=e.target.checked?set.off.filter(x=>x!==i):[...set.off,i];saveSet();drawProg()}};
-$('start').onclick=()=>begin(queue());$('pp').onclick=toggle;$('skip').onclick=()=>{fails=0;Q[qi]&&next()};$('prev').onclick=back;$('skipsec').onclick=skipSection;$('keep').onclick=()=>toggleSave(Q[qi]);
-$('secs').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;e.stopImmediatePropagation();const[id,k]=b.dataset.save.split(':'),x=data[id]?.items?.[+k];if(x)toggleSave(x).then(()=>fill(id))},true);$('another').onclick=another;$('spgo').onclick=()=>{const it=Q[qi];location.href=it?.kind==='spot1'?it.uri:'spotify:playlist:'+spPlay().id};$('fwd').onclick=()=>{if(Q[qi]?.kind==='pod')au.currentTime=Math.min((au.duration||1e9)-1,au.currentTime+30)};
+$('start').onclick=()=>{begin(queue());spReady()};$('pp').onclick=toggle;$('skip').onclick=()=>{fails=0;Q[qi]&&next()};$('prev').onclick=back;$('skipsec').onclick=skipSection;$('keep').onclick=()=>toggleSave(Q[qi]);
+$('secs').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;e.stopImmediatePropagation();const[id,k]=b.dataset.save.split(':'),x=data[id]?.items?.[+k];if(x)toggleSave(x).then(()=>fill(id))},true);$('another').onclick=another;$('spgo').onclick=()=>{const it=Q[qi];location.href=it?.kind==='spot1'?'spotify:':'spotify:playlist:'+spPlay().id};$('fwd').onclick=()=>{if(Q[qi]?.kind==='pod')au.currentTime=Math.min((au.duration||1e9)-1,au.currentTime+30)};
 $('secs').addEventListener('change',e=>{const p=e.target.dataset.pod;if(!p)return;e.stopImmediatePropagation();set.podsOff=podOff().filter(i=>i!==p);if(!e.target.checked)set.podsOff.push(p);saveSet();fill('podcasts')},true);
 $('secs').addEventListener('click',e=>{if(e.target.closest('[data-podback]')){ls.set('heard',ls.get('heard',[]).filter(x=>!String(x).startsWith('pod:')));ls.set('podskip',{});return fill('podcasts')}const k=e.target.closest('[data-done]')?.dataset.done;if(k==null)return;podDone(data.podcasts.items[k]);fill('podcasts')});
 $('end').onclick=()=>finish('Stopped.');$('hide').onclick=()=>{$('player').hidden=true;ui()};$('mini').onclick=()=>{$('player').hidden=false;ui()};
@@ -871,6 +886,7 @@ function pnow(){const it=Q[qi];if(!it||$('player').hidden)return;
   for(let j=qi+1;j<Q.length&&U.length<2;j++){const x=Q[j],k=segKey(x);if(k&&k!==last){U.push({n:k==='break'?'Music':secName(k),s:k==='break'?'':x.title,at});last=k}at+=est(x)*1000}
   const h=U.length&&!it.picks?'<p class="lab">UP NEXT</p>'+U.map(u=>`<div><b>${esc(u.n)}${u.s&&u.s!==u.n?' · '+esc(u.s):''}</b><span>${clockT(u.at)}</span></div>`).join(''):'';
   if($('upn').innerHTML!==h)$('upn').innerHTML=h}
+if(!set.spV2){if((+set.spSongs||1)<2)set.spSongs=2;if((+set.spEvery||1)<2)set.spEvery=2;set.spV2=1;saveSet()}
 ico('skip','next','Next');ico('fwd','fwd','Ahead 30s');$('a-k').textContent=kickT();
 setInterval(()=>{$('a-k').textContent=kickT();pnow()},15000);
 

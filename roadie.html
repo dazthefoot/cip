@@ -385,7 +385,7 @@ async function joke(){const d=iso(new Date()),k='joke:'+d;let j=await kv.get(k).
     if(!j)throw 0;kv.set(k,j).catch(()=>{});ls.set('jokes',[...seen,j.id].slice(-500))}
   const m=j.joke.match(/^(.+?[?!.:])\s+(.+)$/),parts=m?[m[1],m[2]]:[j.joke];
   return[it('Joke of the day','From icanhazdadjoke.com',['Here is your joke of the day.',...parts],[{label:'Source: icanhazdadjoke.com',url:'https://icanhazdadjoke.com/j/'+encodeURIComponent(j.id)}])]}
-const CORE=[{name:'Dragon boating',page:'Dragon boat'},{name:'Lithographic printing',page:'Lithography'},{name:'Spectrophotometry',page:'Spectrophotometry'},{name:'Homeless support',page:'Homelessness in the United Kingdom'}];
+const CORE=[{name:'Dragon boating',page:'Dragon boat'},{name:'Lithographic printing',page:'Lithography'},{name:'Spectrophotometry',page:'Spectrophotometry'},{name:'Homeless support',page:'Homelessness in the United Kingdom'},{name:'AI vibe coding with Claude and GitHub',page:'Vibe coding'}];
 const interests=()=>Array.isArray(set.interests)?set.interests:CORE;
 const SKIP=/^(see also|references|notes|further reading|external links|bibliography|sources|gallery|footnotes|citations)/i;
 async function wikiPiece(x,n){const j=await wiki({titles:x.page,redirects:1,prop:'extracts',explaintext:1,exsectionformat:'wiki'}),p=j.query?.pages?.[0];if(!p?.extract)throw 0;

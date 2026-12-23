@@ -501,6 +501,75 @@
      "url": "https://www.bigissue.com/?p=97384"
     }
    ]
+  },
+  {
+   "subject": "AI vibe coding with Claude and GitHub",
+   "title": "The tweet that named it",
+   "paras": [
+    "On the second of February 2025, the AI researcher Andrej Karpathy, a founding member of OpenAI and the former head of AI at Tesla, posted a few lines on X about a new way he'd been building software. He called it vibe coding. You describe what you want in plain English, let the AI write the code, and, in his words, forget that the code even exists.",
+    "It wasn't a new thought for him. Two years earlier he'd joked that the hottest new programming language was English. But this time the phrase caught on. Within days people were sharing rules for it, making memes, and arguing about whether it was brilliant or dangerous.",
+    "By November it had gone all the way into the dictionary. Collins, the British dictionary, made vibe coding its Word of the Year for 2025, following brat the year before. Their definition is simple: using artificial intelligence, prompted by natural language, to help write computer code. Not bad for a weekend post."
+   ],
+   "sources": [
+    {
+     "label": "Snyk: is vibe coding secure?",
+     "url": "https://snyk.io/articles/is-vibe-coding-secure/"
+    },
+    {
+     "label": "American Dialect Society list",
+     "url": "https://listserv.linguistlist.org/pipermail/ads-l/2025-March/166588.html"
+    },
+    {
+     "label": "Euronews: Collins Word of the Year",
+     "url": "https://euronews.com/culture/2025/11/06/vibe-coding-named-word-of-the-year-by-collins-dictionary"
+    }
+   ]
+  },
+  {
+   "subject": "AI vibe coding with Claude and GitHub",
+   "title": "Claude moves into the terminal",
+   "paras": [
+    "In the same month that vibe coding got its name, Anthropic, the company behind Claude, released a test version of a tool called Claude Code. Most AI helpers at the time lived in a chat window: you asked for some code, copied it, pasted it into your project and hoped. Claude Code worked the other way round. It runs in the terminal, reads your whole project, and makes the changes itself.",
+    "By May 2025 it was ready for everyone. It can make commits and pull requests in GitHub, the website where most of the world's code is kept, and you can tag it on a GitHub issue to bring it into a conversation, the way you'd copy in a colleague.",
+    "Its own home on GitHub became one of the busiest pages on the site, passing a hundred thousand stars during 2026. Stars are GitHub's version of a like."
+   ],
+   "sources": [
+    {
+     "label": "Augment Code: Claude Code general availability",
+     "url": "https://www.augmentcode.com/learn/anthropic-claude-code-github-stars"
+    },
+    {
+     "label": "Augment Code: 134k stars",
+     "url": "https://www.augmentcode.com/learn/claude-code-134k-stars-terminal-agent"
+    },
+    {
+     "label": "Claude Code on GitHub",
+     "url": "https://github.com/anthropics/claude-code"
+    }
+   ]
+  },
+  {
+   "subject": "AI vibe coding with Claude and GitHub",
+   "title": "When vibe coding grew up",
+   "paras": [
+    "Karpathy never claimed vibe coding was the way to build everything. In that first post he admitted that when the AI couldn't fix a bug, he'd just work around it, or ask for random changes until it went away. He said it was fine for throwaway weekend projects.",
+    "A year on, he'd moved on from his own phrase. In early 2026 he said the AI models had got so much better that vibe coding was old news, and he started talking about agentic engineering instead: still telling the AI what you want, but with a professional checking the plan, the tests and the results.",
+    "You're living proof of the middle ground. This app, Roadie, was built that way: you said what you wanted, Claude wrote and tested the code, and every change went into your GitHub repository, with your website updating itself a couple of minutes after each upload."
+   ],
+   "sources": [
+    {
+     "label": "Futurism via Yahoo: Karpathy on his own project",
+     "url": "https://tech.yahoo.com/ai/chatgpt/articles/inventor-vibe-coding-admits-hand-145554985.html"
+    },
+    {
+     "label": "The New Stack: vibe coding is passé",
+     "url": "https://thenewstack.io/vibe-coding-is-passe/"
+    },
+    {
+     "label": "Your Roadie repository",
+     "url": "https://github.com/dazthefoot/cip"
+    }
+   ]
   }
  ],
  "podcasts": [

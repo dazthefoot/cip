@@ -85,7 +85,8 @@ label{display:block;font-weight:600;margin:16px 0 6px}a{color:var(--sun)}
 </head>
 <body>
 <section class="screen" id="s-ask"><div>
-  <div class="top"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>ROADIE</div><button data-to="setup">Setup</button></div>
+  <div class="top"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>ROADIE</div><div style="display:flex;gap:8px"><button data-to="saved">Saved</button><button data-to="setup">Setup</button></div></div>
+  <button id="a-saved" class="cust" data-to="saved" hidden style="margin:0 0 22px"></button>
   <form id="f-ask">
     <p class="kick" id="a-k" style="margin:10px 0 10px"></p><h1><label for="where" style="margin:0 0 16px;font-weight:800">Where are you <em>going?</em></label></h1>
     <input id="where" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="Town, city or postcode">
@@ -121,6 +122,12 @@ label{display:block;font-weight:600;margin:16px 0 6px}a{color:var(--sun)}
     <div class="go"><div><button class="main" data-to="back">Done</button></div></div></div>
 </section>
 
+<section class="screen" id="s-saved" hidden>
+  <div class="top"><button data-to="back">Back</button></div>
+  <p class="kick">YOUR ARCHIVE</p><h1 style="margin-top:8px">Saved</h1><p class="soft" id="sv-n" style="margin-top:8px"></p>
+  <div id="sv-go" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 8px"><button class="main" id="sv-all">Play all</button><button class="main" id="sv-mix" style="background:var(--card);color:var(--ink)">Shuffle</button></div>
+  <div id="sv-list"></div>
+</section>
 <section class="screen" id="s-setup" hidden>
   <div class="top"><button data-to="back">Back</button></div><h1>Setup</h1>
   <label for="voice">iPhone voice</label><select id="voice"></select>
@@ -414,6 +421,17 @@ kv.get('saved').then(v=>{savedL=Array.isArray(v)?v:[]}).catch(()=>{});
 async function toggleSave(x){if(!canSave(x))return;const id=sidOf(x);if(isSaved(x)){savedL=savedL.filter(y=>y.sid!==id);say('Removed from Saved.')}
   else{const{title,sub,parts,links,kind,url,secs,work,pod}=x;savedL=[{sid:id,title,sub:[sub,'saved '+dayMonth(iso(new Date()))].filter(Boolean).join(', '),parts,links,kind,url,secs,work,pod,id:x.id,from:secById(x.sec)?.name?.()||''},...savedL].slice(0,300);say('Saved. Find it under Saved.')}
   await kv.set('saved',savedL).catch(()=>say('Could not save on this phone.'));drawKeep();if(trip)fill('saved')}
+const svPlay=x=>({...x,sec:'saved',quiet:false,sub:[x.from,x.sub].filter(Boolean).join(': ')});
+const svLen=x=>{const t=x.kind==='pod'||x.kind==='audio'?x.secs:secsIt({...x,kind:'speech'});return t?Math.max(1,Math.round(t/60))+' min':''};
+async function svLoad(){const v=await kv.get('saved').catch(()=>null);if(Array.isArray(v))savedL=v;return savedL}
+async function drawASaved(){const L=await svLoad(),b=$('a-saved');b.hidden=!L.length;if(L.length)b.innerHTML=`Play your saved items<small>${L.length} saved ${L.length===1?'story or podcast':'stories and podcasts'}: play them all, shuffle, or pick one</small>`}
+async function drawSvList(){const L=await svLoad();$('sv-go').hidden=!L.length;
+  $('sv-n').textContent=L.length?`${L.length} saved. Play them all, shuffle them, or pick one to start from.`:'Nothing saved yet. Tap Save while a story or podcast is playing, and it will appear here.';
+  $('sv-list').innerHTML=L.map((x,i)=>`<div class="item"><h3>${esc(x.title)}</h3><p class="small soft" style="margin-top:2px">${esc([x.from,x.sub,svLen(x)].filter(Boolean).join(' · '))}</p><div class="row"><button class="play" data-svp="${i}">Play from here</button><button data-svx="${i}">Remove</button></div></div>`).join('');
+  $('sv-list').querySelectorAll('[data-svp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.svp;begin(L.slice(i).map(svPlay))});
+  $('sv-list').querySelectorAll('[data-svx]').forEach(b=>b.onclick=async()=>{savedL=savedL.filter(y=>y.sid!==L[+b.dataset.svx].sid);await kv.set('saved',savedL).catch(()=>{});say('Removed from Saved.');drawSvList()})}
+$('sv-all').onclick=async()=>{const L=await svLoad();if(L.length)begin(L.map(svPlay))};
+$('sv-mix').onclick=async()=>{const L=(await svLoad()).slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}if(L.length)begin(L.map(svPlay))};
 const drawKeep=()=>{const x=Q?.[qi];$('keep').hidden=!canSave(x);$('keep').textContent=isSaved(x)?'Saved':'Save'};
 async function savedSec(){const v=await kv.get('saved').catch(()=>null);savedL=Array.isArray(v)?v:savedL;if(!savedL.length)throw{msg:'Nothing saved yet. Tap Save on a story or podcast'};
   return savedL.map(x=>({...x,sub:[x.from,x.sub].filter(Boolean).join(': '),quiet:true}))}
@@ -810,8 +828,8 @@ $('f-ask').onsubmit=async e=>{e.preventDefault();const q=$('where').value.trim()
 /* opening another app or page pauses Roadie, so two things never play at once */
 document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]')&&playing)toggle()});
 let seen='ask',was='ask';
-function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
-  if(v==='work')drawWork();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawVk();drawSp();document.querySelectorAll('[data-rs]').forEach(x=>{x.checked=set[x.dataset.rs]!==false;x.onchange=()=>{set[x.dataset.rs]=x.checked;saveSet()}});drawWork();drawSaved()}}
+function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'||v==='saved'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
+  if(v==='work')drawWork();if(v==='saved')drawSvList();if(v==='ask')drawASaved();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawVk();drawSp();document.querySelectorAll('[data-rs]').forEach(x=>{x.checked=set[x.dataset.rs]!==false;x.onchange=()=>{set[x.dataset.rs]=x.checked;saveSet()}});drawWork();drawSaved()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)view(b.dataset.to)});
 $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let v;
   if(v=g('open')){if(v==='work'&&!customers)return view('work');openSec=openSec===v?'':v;drawProg()}
@@ -883,11 +901,11 @@ function pnow(){const it=Q[qi];if(!it||$('player').hidden)return;
   const t=it.kind==='speech'?(it.parts||[]).join(' '):'';$('n-say').hidden=!t||!!it.picks;
   $('n-sayl').textContent=it.sec==='link'?'ROADIE SAYS':'ON AIR NOW';$('n-sayt').textContent=t;
   const U=[],cur=segKey(it);let at=Date.now()+est(it)*(1-pf)*1000,last=cur;
-  for(let j=qi+1;j<Q.length&&U.length<2;j++){const x=Q[j],k=segKey(x);if(k&&k!==last){U.push({n:k==='break'?'Music':secName(k),s:k==='break'?'':x.title,at});last=k}at+=est(x)*1000}
+  for(let j=qi+1;j<Q.length&&U.length<2;j++){const x=Q[j],k=segKey(x);if(k==='saved'&&cur==='saved'){U.push({n:x.title,s:'',at})}else if(k&&k!==last){U.push({n:k==='break'?'Music':secName(k),s:k==='break'?'':x.title,at});last=k}at+=est(x)*1000}
   const h=U.length&&!it.picks?'<p class="lab">UP NEXT</p>'+U.map(u=>`<div><b>${esc(u.n)}${u.s&&u.s!==u.n?' · '+esc(u.s):''}</b><span>${clockT(u.at)}</span></div>`).join(''):'';
   if($('upn').innerHTML!==h)$('upn').innerHTML=h}
 if(!set.spV2){if((+set.spSongs||1)<2)set.spSongs=2;if((+set.spEvery||1)<2)set.spEvery=2;set.spV2=1;saveSet()}
-ico('skip','next','Next');ico('fwd','fwd','Ahead 30s');$('a-k').textContent=kickT();
+if(location.hostname==='localhost')window.__kv=kv;drawASaved();ico('skip','next','Next');ico('fwd','fwd','Ahead 30s');$('a-k').textContent=kickT();
 setInterval(()=>{$('a-k').textContent=kickT();pnow()},15000);
 
 }

@@ -1,0 +1,1242 @@
+{
+ "updated": "2026-12-24",
+ "playlist": "6Z5kDDmCO1EtccyoOCrxu2",
+ "note": "Groups made by Claude from the Roadie playlist. Songs are matched by title and first artist.",
+ "groups": [
+  {
+   "name": "Drum & bass and jungle",
+   "about": "Fast breakbeats, from liquid to jump-up"
+  },
+  {
+   "name": "House, disco and club",
+   "about": "Four-to-the-floor, disco and club grooves"
+  },
+  {
+   "name": "Breaks, bass and UK garage",
+   "about": "Breakbeat, bassline and garage"
+  },
+  {
+   "name": "Chilled electronic and trip hop",
+   "about": "Downtempo, chilled and late-night electronic"
+  },
+  {
+   "name": "Jazz, soul, funk and world grooves",
+   "about": "UK jazz, soul, funk, highlife and more"
+  },
+  {
+   "name": "Reggae, dub and ska",
+   "about": "Roots, dub, lovers rock and ska"
+  },
+  {
+   "name": "Hip hop, rap and grime",
+   "about": "Hip hop, rap and grime"
+  },
+  {
+   "name": "Indie, rock and post-punk",
+   "about": "Guitar bands, indie and post-punk"
+  },
+  {
+   "name": "Folk, Americana and songwriters",
+   "about": "Folk, Americana and storytelling songs"
+  },
+  {
+   "name": "Classic hits, Madchester and rave",
+   "about": "70s to 90s favourites, Madchester and early rave"
+  },
+  {
+   "name": "Pop",
+   "about": "Big pop songs"
+  },
+  {
+   "name": "Mixed bag",
+   "about": "Songs still to be sorted properly"
+  }
+ ],
+ "tracks": [
+  {
+   "s": "If We Ever - Unglued Remix",
+   "a": "High Contrast",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "VIBE",
+   "a": "Equanimous",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Insane in the Brain",
+   "a": "Prince Fatty",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Sinnerman - Sofi Tukker Remix",
+   "a": "Nina Simone",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "No Time To Play",
+   "a": "Guru",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "Movin' To The Sun",
+   "a": "HUGEL",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Irresistible",
+   "a": "Cherryholt",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Soul Vibrations",
+   "a": "Alina Bzhezhinska",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Equanimity",
+   "a": "Ancient Infinity Orchestra",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Capo (Back To Brazil)",
+   "a": "Business As Usual",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Odo Ye Fe",
+   "a": "We Be Many",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Ukhanya",
+   "a": "Bazaazal",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "How Hard Can It Be? - Wrongtom Remix",
+   "a": "Slowe",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "TakeMeUp",
+   "a": "Mackwood",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Vanguard Drive",
+   "a": "Esa Williams",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "No Way!",
+   "a": "Kofi Stone",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "60 meter'n",
+   "a": "D Apal",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Destination Mystery",
+   "a": "Pandar",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Across the Sea - Live",
+   "a": "Alina Bzhezhinska",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Journey Home - Live",
+   "a": "Alina Bzhezhinska",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Barren",
+   "a": "Calibre",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Senses",
+   "a": "BAKEY",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "You Will Be Found (Dear Evan Hansen)",
+   "a": "Ben Platt",
+   "g": "Pop"
+  },
+  {
+   "s": "Final Test",
+   "a": "Burntboi",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Tattooed Skin",
+   "a": "Romy",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "The Struggle",
+   "a": "Bunji Garlin",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "This Will Be (An Everlasting Love)",
+   "a": "Natalie Cole",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Always Open (Falle's Roots) - Photay Remix",
+   "a": "United Freedom Collective",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Anginayo Imali",
+   "a": "HBK Live Act",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Athletic Dub, Pt. 1",
+   "a": "Simon Nyabinghi",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Ethekwini",
+   "a": "Freddy K",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Love Come Down",
+   "a": "Barry Biggs",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Majestic",
+   "a": "Kai Dub",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Lean On",
+   "a": "Major Lazer",
+   "g": "Pop"
+  },
+  {
+   "s": "Thrift Shop",
+   "a": "Macklemore & Ryan Lewis",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "All Good?",
+   "a": "De La Soul",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "Heavy - Icarus Remix",
+   "a": "Bow Anderson",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Pure Water",
+   "a": "Skepta",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "The Destroyer - Moodena Remix",
+   "a": "Soul Central",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Television",
+   "a": "KuleeAngee",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "The Man Isn't Near",
+   "a": "familyfriend.",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Superking Blue",
+   "a": "familyfriend.",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "JOY (Life Goes On)",
+   "a": "Ezra Collective",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Can't Hold Us",
+   "a": "Sampa the Great",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "The Brutal House",
+   "a": "Nitro Deluxe",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Forever Together",
+   "a": "Raven Maize",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Changa",
+   "a": "Addison Groove",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Drone Me Up, Flashy - &ME Remix",
+   "a": "DJ Koze",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "I'm Doin' Fine",
+   "a": "Day One",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Remedy",
+   "a": "Anchorsong",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "London Bridge",
+   "a": "Aeroplane",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Haven",
+   "a": "Tommy Farrow",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "On Hold",
+   "a": "SOBSTORY",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "We Got This",
+   "a": "IceMorph",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Witch Doktor - Eddie Thoneick Remix",
+   "a": "Armand Van Helden",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Hard Work",
+   "a": "Smoove & Turrell",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Bad Habits",
+   "a": "Chainska Brassika",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Pushing On - Wrongtom Skanking On",
+   "a": "The Quantic Soul Orchestra",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Sometimes",
+   "a": "Martin Ikin",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Heard It Like This",
+   "a": "ACRAZE",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "More Baby - VIP Mix",
+   "a": "Chris Lake",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Wobble and Squeak",
+   "a": "JFB",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Paddy's Revenge - Radio Edit",
+   "a": "Steve Mac",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Morgans Rain",
+   "a": "Ed West",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "My Sound",
+   "a": "Freestylers",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Walk Like A Junglist",
+   "a": "Benny Page",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Bassline Growler",
+   "a": "Ed Solo",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Miami Vice",
+   "a": "Deekline",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Move Your Body",
+   "a": "Marshall Jefferson",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Yo Mae Leh",
+   "a": "Invisible Minds",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Feel Like I Do",
+   "a": "Disclosure",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Lightenup",
+   "a": "Parcels",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Never Come Back",
+   "a": "Caribou",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Figure Numatic",
+   "a": "Nubiyan Twist",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Opus",
+   "a": "Eric Prydz",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Finder - Radio Edit",
+   "a": "Ninetoes",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Who's Gonna Be The GOAT?",
+   "a": "De Staat",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Relax My Eyes",
+   "a": "ANOTR",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Makeba - Ian Asher Remix",
+   "a": "Jain",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Tsunami",
+   "a": "DVBBS",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Waves - Cabu Remix",
+   "a": "Jeremy Loops",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Fade Out Lines - The Avener Rework",
+   "a": "The Avener",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "AINT EASIER",
+   "a": "JEV",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "T Dub",
+   "a": "Luca T",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Swing King",
+   "a": "Cesco",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "LOYAL",
+   "a": "33 Below",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Valley of the Shadows",
+   "a": "Origin Unknown",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Don't Go - Gerd Janson Re-Work",
+   "a": "Julie McDermott",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Counting - Sammy Virji Remix",
+   "a": "Hamdi",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Fiddle Dee Dee",
+   "a": "Restless Leg Syndrome",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Heartbroken - Edit",
+   "a": "T2",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Hourglass",
+   "a": "Hurray For The Riff Raff",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Looking at Your Pager",
+   "a": "KH",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "low down",
+   "a": "venbee",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Marea (we've lost dancing)",
+   "a": "Fred again..",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Baddy On The Floor",
+   "a": "Jamie xx",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Seventeen Going Under",
+   "a": "Sam Fender",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Too Sweet",
+   "a": "Hozier",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Galvanize",
+   "a": "The Chemical Brothers",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Make It Happen",
+   "a": "RÜFÜS DU SOL",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "2 Be Loved (Am I Ready) [PNAU Remix]",
+   "a": "Lizzo",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Hot In It - Tiësto's Hotter Mix",
+   "a": "Tiësto",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Lift - 7\" Mix",
+   "a": "808 State",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Natural Way",
+   "a": "Break",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Wonderful Life",
+   "a": "Black",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "D.I.S.C.O.",
+   "a": "Ottawan",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Even After All",
+   "a": "Finley Quaye",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Weak",
+   "a": "Vintage Culture",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Starboy",
+   "a": "The Weeknd",
+   "g": "Pop"
+  },
+  {
+   "s": "Superstylin'",
+   "a": "Groove Armada",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "M' Bife Balafon",
+   "a": "Amadou & Mariam",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Headlines",
+   "a": "Whiney",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Mash up the Dance - Kings of the Rollers Remix",
+   "a": "Watch the Ride",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Everybody Loves The Sunshine",
+   "a": "Netsky",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Go for Gold",
+   "a": "spring gang",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Buffalo",
+   "a": "Hurray For The Riff Raff",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Eternity",
+   "a": "Rosbeh",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Nice Town - Original",
+   "a": "Metronomy",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "DEKY",
+   "a": "Feiertag",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Music Taught Me Life",
+   "a": "Rosbeh",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "This Little Love",
+   "a": "Caius",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Falling",
+   "a": "Archie Holmes",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Missyourlove",
+   "a": "FINNfm",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Nu Beginingz",
+   "a": "Congo Natty",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Mixed Emotions",
+   "a": "Chase & Status",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Easy",
+   "a": "Catching Cairo",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Pull Up - Tim Reaper Remix",
+   "a": "Special Request",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Baddadan",
+   "a": "Chase & Status",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Friend",
+   "a": "Pola & Bryson",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Rhyme Dust",
+   "a": "MK",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "My House",
+   "a": "Jodie Harsh",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Lean On",
+   "a": "Major Lazer",
+   "g": "Pop"
+  },
+  {
+   "s": "Love$ick",
+   "a": "Mura Masa",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "Lightning Bolt",
+   "a": "Jake Bugg",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Well Done",
+   "a": "IDLES",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "1049 Gotho",
+   "a": "IDLES",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Gift Horse",
+   "a": "IDLES",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Dancer",
+   "a": "IDLES",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "All The Stars",
+   "a": "Kendrick Lamar",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "No Reason - Chris Lake Remix",
+   "a": "The Chemical Brothers",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "54-46 That's My Number",
+   "a": "The Maytals",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Welcome To Jamrock",
+   "a": "Damian Marley",
+   "g": "Reggae, dub and ska"
+  },
+  {
+   "s": "Walk In The Sky",
+   "a": "Bonobo",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Nightlite",
+   "a": "Bonobo",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Too Easy",
+   "a": "The Wiseguys",
+   "g": "Breaks, bass and UK garage"
+  },
+  {
+   "s": "Flip Ya Lid",
+   "a": "Nightmares On Wax",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "messy in heaven",
+   "a": "venbee",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Cerca De Ti",
+   "a": "Hermanos Gutiérrez",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Hey Now - When I Give You All My Lovin'",
+   "a": "Romare",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "dancing",
+   "a": "NEIL FRANCES",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Dub Be Good To Me",
+   "a": "Beats International",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Loaded",
+   "a": "Primal Scream",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "King In A Catholic Style (Wake Up)",
+   "a": "China Crisis",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Hallelujah - Club Mix",
+   "a": "Happy Mondays",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "All Possibilities",
+   "a": "Badly Drawn Boy",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Fascinating Rhythm",
+   "a": "Bass-o-Matic",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Rush",
+   "a": "Big Audio Dynamite",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Should I Stay or Should I Go",
+   "a": "The Clash",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Confusion",
+   "a": "The Zutons",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "They're All There",
+   "a": "Lawrence County",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Pure Pleasure Seeker",
+   "a": "Moloko",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Forever More",
+   "a": "Moloko",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Ain't Nobody - Breakage's Suck It Up Mix",
+   "a": "Clare Maguire",
+   "g": "Drum & bass and jungle"
+  },
+  {
+   "s": "Peg",
+   "a": "Steely Dan",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "I Can't Go For That (No Can Do)",
+   "a": "Daryl Hall & John Oates",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Me Myself And I",
+   "a": "De La Soul",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "Buddy",
+   "a": "De La Soul",
+   "g": "Hip hop, rap and grime"
+  },
+  {
+   "s": "Nights on Broadway",
+   "a": "Candi Staton",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Hippy Elite",
+   "a": "Billy Nomates",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "California Soul",
+   "a": "Marlena Shaw",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Sometimes",
+   "a": "Gerry Cinnamon",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Dreaming of You",
+   "a": "The Coral",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "The Suburbs",
+   "a": "Arcade Fire",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Cloudbusting",
+   "a": "Just Us",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Champagne Kisses - TCTS Remix",
+   "a": "Jessie Ware",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Coma Cat",
+   "a": "Tensnake",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "King of the Rodeo",
+   "a": "Kings of Leon",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "The Bucket",
+   "a": "Kings of Leon",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Red Morning Light",
+   "a": "Kings of Leon",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "What Can I Say",
+   "a": "Skinny Lister",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Damn the Amsterdam",
+   "a": "Skinny Lister",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Trouble on Oxford Street",
+   "a": "Skinny Lister",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Somebody to Love Me",
+   "a": "Mark Ronson",
+   "g": "Pop"
+  },
+  {
+   "s": "Oh My God",
+   "a": "Mark Ronson",
+   "g": "Pop"
+  },
+  {
+   "s": "Nothing Breaks Like a Heart",
+   "a": "Mark Ronson",
+   "g": "Pop"
+  },
+  {
+   "s": "Velodrome",
+   "a": "Chalk",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Aces, Straights, & Flushes",
+   "a": "Kate Wolf",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Small Town Chains",
+   "a": "Harriet Rose",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Signed, Sealed, Delivered (I'm Yours)",
+   "a": "Stevie Wonder",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Sugar",
+   "a": "Ladytron",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Rescue Me - Bini & Matini Radio Edit",
+   "a": "Sunkids",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Everybody",
+   "a": "Martin Solveig",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Close To Me",
+   "a": "The Cure",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "World In My Eyes",
+   "a": "Depeche Mode",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "King In A Catholic Style (Wake Up)",
+   "a": "China Crisis",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "C O O L - Radio Edit",
+   "a": "Le Youth",
+   "g": "House, disco and club"
+  },
+  {
+   "s": "Tongue",
+   "a": "Maribou State",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Miss It So Much",
+   "a": "Röyksopp",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Man of Simple Pleasures",
+   "a": "Kasabian",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Humankind",
+   "a": "Alice Russell",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Kiss and Make Up - Sarah Cracknell Version",
+   "a": "Saint Etienne",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Teardrop",
+   "a": "Massive Attack",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Original - Remastered",
+   "a": "Leftfield",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Green Rolling Hills of West Virginia",
+   "a": "Utah Phillips",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Hurt",
+   "a": "Johnny Cash",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "So Long, Marianne",
+   "a": "Leonard Cohen",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "You Want It Darker",
+   "a": "Leonard Cohen",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Hallelujah",
+   "a": "Leonard Cohen",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Song For The Dead",
+   "a": "Queens of the Stone Age",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Bitter Sweet Symphony",
+   "a": "The Verve",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "The Denial Twist",
+   "a": "The White Stripes",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Live, Laugh, Love",
+   "a": "Ben Mark Smith",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "San Francisco",
+   "a": "808 State",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Plan 9",
+   "a": "808 State",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Sweet Sensation",
+   "a": "Shades of Rhythm",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Lessons In Love",
+   "a": "Level 42",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Smokebelch II - Beatless Mix",
+   "a": "The Sabres Of Paradise",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Vision One",
+   "a": "Röyksopp",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Royksopp Forever",
+   "a": "Röyksopp",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Come To Me",
+   "a": "Björk",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Human Behaviour",
+   "a": "Björk",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Big Time Sensuality",
+   "a": "Björk",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Venus As A Boy",
+   "a": "Björk",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "The Ballad of Nathan Baptiste",
+   "a": "Seven Dark Lords",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "King Kong Kitchie Kitchie Ki Me O",
+   "a": "Laura Veirs",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "Rocket",
+   "a": "Goldfrapp",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "My Delirium",
+   "a": "Ladyhawke",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Remind Me - Radio Edit",
+   "a": "Röyksopp",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "Les Fleur",
+   "a": "4hero",
+   "g": "Jazz, soul, funk and world grooves"
+  },
+  {
+   "s": "Save It",
+   "a": "Salt Ashes",
+   "g": "Mixed bag"
+  },
+  {
+   "s": "Sister Of Pearl",
+   "a": "Baio",
+   "g": "Chilled electronic and trip hop"
+  },
+  {
+   "s": "25 or 6 to 4",
+   "a": "Chicago",
+   "g": "Classic hits, Madchester and rave"
+  },
+  {
+   "s": "Donegal Danny",
+   "a": "Ronnie Drew",
+   "g": "Folk, Americana and songwriters"
+  },
+  {
+   "s": "A Hero's Death - Soulwax Remix",
+   "a": "Fontaines D.C.",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Tilted",
+   "a": "Christine and the Queens",
+   "g": "Pop"
+  },
+  {
+   "s": "Love Makes You Feel Ten Feet Tall - Demo",
+   "a": "The Velvet Underground",
+   "g": "Indie, rock and post-punk"
+  },
+  {
+   "s": "Gosh",
+   "a": "Jamie xx",
+   "g": "House, disco and club"
+  }
+ ]
+}

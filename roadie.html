@@ -85,7 +85,7 @@ label{display:block;font-weight:600;margin:16px 0 6px}a{color:var(--sun)}
 </head>
 <body>
 <section class="screen" id="s-ask"><div>
-  <div class="top"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>ROADIE</div><div style="display:flex;gap:8px"><button data-to="saved">Saved</button><button data-to="setup">Setup</button></div></div>
+  <div class="top"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>ROADIE</div><div style="display:flex;gap:6px"><button data-to="music">Music</button><button data-to="saved">Saved</button><button data-to="setup">Setup</button></div></div>
   <button id="a-saved" class="cust" data-to="saved" hidden style="margin:0 0 22px"></button>
   <form id="f-ask">
     <p class="kick" id="a-k" style="margin:10px 0 10px"></p><h1><label for="where" style="margin:0 0 16px;font-weight:800">Where are you <em>going?</em></label></h1>
@@ -122,6 +122,12 @@ label{display:block;font-weight:600;margin:16px 0 6px}a{color:var(--sun)}
     <div class="go"><div><button class="main" data-to="back">Done</button></div></div></div>
 </section>
 
+<section class="screen" id="s-music" hidden>
+  <div class="top"><button data-to="back">Back</button></div>
+  <p class="kick">YOUR ROADIE PLAYLIST</p><h1 style="margin-top:8px">Music</h1><p class="soft" id="mu-n" style="margin-top:8px"></p>
+  <div class="box" id="mu-brk"><label for="mu-pick">Music breaks play from</label><select id="mu-pick"></select><p class="small soft" style="margin-top:8px">Pick a group to theme today’s drive, or leave it on the whole playlist.</p></div>
+  <div id="mu-list"></div>
+</section>
 <section class="screen" id="s-saved" hidden>
   <div class="top"><button data-to="back">Back</button></div>
   <p class="kick">YOUR ARCHIVE</p><h1 style="margin-top:8px">Saved</h1><p class="soft" id="sv-n" style="margin-top:8px"></p>
@@ -421,6 +427,29 @@ kv.get('saved').then(v=>{savedL=Array.isArray(v)?v:[]}).catch(()=>{});
 async function toggleSave(x){if(!canSave(x))return;const id=sidOf(x);if(isSaved(x)){savedL=savedL.filter(y=>y.sid!==id);say('Removed from Saved.')}
   else{const{title,sub,parts,links,kind,url,secs,work,pod}=x;savedL=[{sid:id,title,sub:[sub,'saved '+dayMonth(iso(new Date()))].filter(Boolean).join(', '),parts,links,kind,url,secs,work,pod,id:x.id,from:secById(x.sec)?.name?.()||''},...savedL].slice(0,300);say('Saved. Find it under Saved.')}
   await kv.set('saved',savedL).catch(()=>say('Could not save on this phone.'));drawKeep();if(trip)fill('saved')}
+/* ---------- Music: Darren's playlist in groups made by Claude (roadie-music.json); new songs slot in by themselves ---------- */
+const mkey=(n,a)=>norm(String(n||'').split(' - ')[0].replace(/\[.*?\]/g,' '))+'|'+norm(a);
+let muCache=null;
+async function musicGroups(){const [M,L]=await Promise.all([feed('music','roadie-music.json'),spTracks()]);if(!M?.groups)throw{msg:'The music groups could not load. Check your signal.'};
+  const by=new Map(M.tracks.map(t=>[mkey(t.s,t.a),t.g])),bySong=new Map(M.tracks.map(t=>[norm(String(t.s).split(' - ')[0].replace(/\[.*?\]/g,' ')),t.g])),art=new Map();
+  M.tracks.forEach(t=>{const k=norm(t.a);if(!art.has(k))art.set(k,t.g)});
+  const NEW='New on your playlist',G=new Map([...M.groups.map(g=>[g.name,{name:g.name,about:g.about,tracks:[]}]),[NEW,{name:NEW,about:'Added since the last sort. Claude sorts these each week.',tracks:[]}]]);
+  for(const t of L){const g=by.get(mkey(t.name,t.artist))||bySong.get(norm(String(t.name).split(' - ')[0].replace(/\[.*?\]/g,' ')))||art.get(norm(t.artist))||NEW;(G.get(g)||G.get(NEW)).tracks.push(t)}
+  return muCache={updated:M.updated,total:L.length,groups:[...G.values()].filter(g=>g.tracks.length)}}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function spDevice(){const dv=(await sp('/me/player/devices'))?.devices||[];return dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0]}
+async function drawMusic(){const n=$('mu-n'),list=$('mu-list');$('mu-brk').hidden=true;
+  if(!spOn()){n.textContent='Connect Spotify in Setup to play your groups.';list.innerHTML='<button class="main" data-to="setup" style="margin-top:12px">Go to Setup</button>';list.querySelector('button').onclick=()=>view('setup');return}
+  n.textContent='Loading your playlist…';list.innerHTML='';let M;try{M=await musicGroups()}catch(e){n.textContent=e?.msg||'Spotify did not answer. Try again in a moment.';return}
+  n.textContent=`${M.total} songs in ${M.groups.length} groups. Play a group as a mix, or use one for today’s music breaks.`;
+  $('mu-brk').hidden=false;$('mu-pick').innerHTML='<option value="">The whole playlist</option>'+M.groups.map(g=>`<option ${set.spGroup===g.name?'selected':''}>${esc(g.name)}</option>`).join('');
+  $('mu-pick').onchange=e=>{set.spGroup=e.target.value;saveSet();say(e.target.value?'Music breaks will play '+e.target.value+'.':'Music breaks will play the whole playlist.')};
+  list.innerHTML=M.groups.map((g,i)=>{const A=[...new Set(g.tracks.map(t=>t.artist))];return `<div class="item"><h3>${esc(g.name)}</h3><p class="small soft" style="margin-top:2px">${g.tracks.length} ${g.tracks.length===1?"song":"songs"} · ${esc(g.about||'')}</p><p class="small" style="margin-top:6px;color:#cfccc1">${esc(A.slice(0,5).join(', '))}${A.length>5?' and more':''}</p><div class="row"><button class="play" data-mup="${i}">Play this mix</button><button data-mus="${i}">Show songs</button></div><div class="body" id="mu-s${i}" hidden style="margin-left:0"></div></div>`}).join('');
+  list.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mus,el=$('mu-s'+i),g=M.groups[i];if(el.hidden){el.innerHTML=g.tracks.map(t=>`<p class="small" style="margin-top:6px">${esc(t.name)} <span class="soft">· ${esc(t.artists)}</span></p>`).join('');el.hidden=false;b.textContent='Hide songs'}else{el.hidden=true;b.textContent='Show songs'}});
+  list.querySelectorAll('[data-mup]').forEach(b=>b.onclick=async()=>{const g=M.groups[+b.dataset.mup];b.disabled=true;b.textContent='Starting…';let d;try{d=await spDevice()}catch{}b.disabled=false;b.textContent='Play this mix';
+    if(!d)return say('Open the Spotify app once, then come back and tap Play.');const T=shuf(g.tracks).slice(0,80);
+    begin([{kind:'speech',sec:'break',title:g.name,sub:'A mix from your Roadie playlist',parts:[`Here’s your ${g.name.replace(/&/g,'and')} mix. ${g.tracks.length} songs from your Roadie playlist, shuffled.`]},
+      {kind:'spot1',sec:'break',title:T[0].name,sub:T[0].artists,artists:T[0].artists,uri:T[0].uri,uris:T.map(t=>t.uri),dev:d.id,secs:T.reduce((a,t)=>a+t.dur/1000,0)}])})}
 const svPlay=x=>({...x,sec:'saved',quiet:false,sub:[x.from,x.sub].filter(Boolean).join(': ')});
 const svLen=x=>{const t=x.kind==='pod'||x.kind==='audio'?x.secs:secsIt({...x,kind:'speech'});return t?Math.max(1,Math.round(t/60))+' min':''};
 const okUrl=u=>/^https:\/\//.test(u||'');
@@ -566,7 +595,7 @@ async function artistFact(tr){const C=ls.get('spfact2',{}),k=tr.aid||norm(tr.art
 /* turn a break into: intro, song, intro, song */
 async function spExpand(it,g){const dv=(await sp('/me/player/devices'))?.devices||[],d=dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0];
   spLast='Devices: '+(dv.map(x=>x.name+' ('+x.type+(x.is_active?', active':'')+')').join(', ')||'none');if(!d)throw{msg:'Open the Spotify app on your phone once, then Roadie can play your music.'};
-  const L=await spTracks();if(g!==gen)return;let pool=L.filter(t=>!spUsed.has(t.uri));if(pool.length<it.n){spUsed.clear();pool=L.slice()}
+  let L=await spTracks();if(set.spGroup){try{const M=muCache||await musicGroups(),G=M.groups.find(x=>x.name===set.spGroup);if(G?.tracks.length>=2)L=G.tracks}catch{}}if(g!==gen)return;let pool=L.filter(t=>!spUsed.has(t.uri));if(pool.length<it.n){spUsed.clear();pool=L.slice()}
   const pick=[];while(pick.length<it.n&&pool.length)pick.push(...pool.splice(Math.floor(Math.random()*pool.length),1));pick.forEach(t=>spUsed.add(t.uri));
   if(RS().tips&&show.breaks++%3===2&&show.tips.size<8&&(show.tipped=(show.tipped||0))<2){const tip=await Promise.race([gigTip(),pause(8000).then(()=>null)]);if(g!==gen)return;if(tip){pick[pick.length-1]=tip;show.tipped++}}
   const facts=await Promise.all(pick.map(t=>Promise.race([artistFact(t),pause(9000).then(()=>'')]).catch(()=>'')));if(g!==gen)return;
@@ -838,8 +867,8 @@ $('f-ask').onsubmit=async e=>{e.preventDefault();const q=$('where').value.trim()
 /* opening another app or page pauses Roadie, so two things never play at once */
 document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]')&&playing)toggle()});
 let seen='ask',was='ask';
-function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'||v==='saved'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
-  if(v==='work')drawWork();if(v==='saved')drawSvList();if(v==='ask')drawASaved();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawVk();drawSp();document.querySelectorAll('[data-rs]').forEach(x=>{x.checked=set[x.dataset.rs]!==false;x.onchange=()=>{set[x.dataset.rs]=x.checked;saveSet()}});drawWork();drawSaved()}}
+function view(v){if(v==='back')v=was==='prog'&&trip?'prog':'ask';if(v==='work'||v==='setup'||v==='saved'||v==='music'){if(seen==='ask'||seen==='prog')was=seen}seen=v;$('msg').hidden=true;for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!=='s-'+v;scrollTo(0,0);
+  if(v==='work')drawWork();if(v==='saved')drawSvList();if(v==='music')drawMusic();if(v==='ask')drawASaved();if(v==='prog')drawProg();if(v==='setup'){drawVoices();$('rate').value=set.rate;$('station').innerHTML='<option value="">Off</option>'+STATIONS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('station').value=set.radio||'';$('gkey').value=set.gkey;drawAz();drawInts();drawVk();drawSp();document.querySelectorAll('[data-rs]').forEach(x=>{x.checked=set[x.dataset.rs]!==false;x.onchange=()=>{set[x.dataset.rs]=x.checked;saveSet()}});drawWork();drawSaved()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)view(b.dataset.to)});
 $('secs').onclick=e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k];let v;
   if(v=g('open')){if(v==='work'&&!customers)return view('work');openSec=openSec===v?'':v;drawProg()}

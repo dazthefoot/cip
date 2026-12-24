@@ -423,11 +423,21 @@ async function toggleSave(x){if(!canSave(x))return;const id=sidOf(x);if(isSaved(
   await kv.set('saved',savedL).catch(()=>say('Could not save on this phone.'));drawKeep();if(trip)fill('saved')}
 const svPlay=x=>({...x,sec:'saved',quiet:false,sub:[x.from,x.sub].filter(Boolean).join(': ')});
 const svLen=x=>{const t=x.kind==='pod'||x.kind==='audio'?x.secs:secsIt({...x,kind:'speech'});return t?Math.max(1,Math.round(t/60))+' min':''};
+const okUrl=u=>/^https:\/\//.test(u||'');
+function svLinks(x,SH){const o=[],seen=new Set(),add=(label,url)=>{if(okUrl(url)&&!seen.has(url)){seen.add(url);o.push({label,url})}};
+  (x.links||[]).forEach(l=>add(l.label||'Link',l.url));
+  if(x.kind==='pod'){const p=SH[x.pod];add('Listen to this episode',x.url);if(p?.feed)add((p.name||'Podcast')+' podcast',p.feed)}
+  if(x.kind==='audio')add('Listen',x.url);return o.slice(0,6)}
+async function svShare(x,lk){const u=lk[0]?.url;if(!u)return;const text=[x.title,x.from&&('from Roadie: '+x.from)].filter(Boolean).join(', ');
+  try{if(navigator.share){await navigator.share({title:x.title,text,url:u});return}}catch(e){if(e?.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+u);say('Link copied. Paste it into a message.')}catch{say('Could not share from here. Press and hold a link to copy it.')}}
 async function svLoad(){const v=await kv.get('saved').catch(()=>null);if(Array.isArray(v))savedL=v;return savedL}
 async function drawASaved(){const L=await svLoad(),b=$('a-saved');b.hidden=!L.length;if(L.length)b.innerHTML=`Play your saved items<small>${L.length} saved ${L.length===1?'story or podcast':'stories and podcasts'}: play them all, shuffle, or pick one</small>`}
 async function drawSvList(){const L=await svLoad();$('sv-go').hidden=!L.length;
   $('sv-n').textContent=L.length?`${L.length} saved. Play them all, shuffle them, or pick one to start from.`:'Nothing saved yet. Tap Save while a story or podcast is playing, and it will appear here.';
-  $('sv-list').innerHTML=L.map((x,i)=>`<div class="item"><h3>${esc(x.title)}</h3><p class="small soft" style="margin-top:2px">${esc([x.from,x.sub,svLen(x)].filter(Boolean).join(' · '))}</p><div class="row"><button class="play" data-svp="${i}">Play from here</button><button data-svx="${i}">Remove</button></div></div>`).join('');
+  const X=await extras().catch(()=>null),SH=Object.fromEntries((X?.podcasts||[]).map(p=>[p.id,p])),LK=L.map(x=>svLinks(x,SH));
+  $('sv-list').innerHTML=L.map((x,i)=>`<div class="item"><h3>${esc(x.title)}</h3><p class="small soft" style="margin-top:2px">${esc([x.from,x.sub,svLen(x)].filter(Boolean).join(' · '))}</p>${LK[i].length?`<p class="small" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 14px">${LK[i].map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</p>`:''}<div class="row"><button class="play" data-svp="${i}">Play from here</button>${LK[i].length?`<button data-svs="${i}">Share</button>`:''}<button data-svx="${i}">Remove</button></div></div>`).join('');
+  $('sv-list').querySelectorAll('[data-svs]').forEach(b=>b.onclick=()=>svShare(L[+b.dataset.svs],LK[+b.dataset.svs]));
   $('sv-list').querySelectorAll('[data-svp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.svp;begin(L.slice(i).map(svPlay))});
   $('sv-list').querySelectorAll('[data-svx]').forEach(b=>b.onclick=async()=>{savedL=savedL.filter(y=>y.sid!==L[+b.dataset.svx].sid);await kv.set('saved',savedL).catch(()=>{});say('Removed from Saved.');drawSvList()})}
 $('sv-all').onclick=async()=>{const L=await svLoad();if(L.length)begin(L.map(svPlay))};

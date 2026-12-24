@@ -1,6 +1,51 @@
 {
  "subjects": [
   {
+   "date": "2026-12-25",
+   "subject": "Christmas",
+   "title": "Too much post: how the Christmas card was born",
+   "paras": [
+    "It's December eighteen forty three, and in London a busy civil servant called Henry Cole is staring at a pile of letters he hasn't answered. In those days it was good manners to write a proper note to friends and family at Christmas, and Cole knew a great many people. He was a reformer and an organiser, and he would go on to become the first director of what we now call the Victoria and Albert Museum. But that winter he simply had too much post. So he came up with a shortcut, and that shortcut is still landing on doormats this morning. Merry Christmas, Darren. This is the story of the Christmas card, and of the printers who made it.",
+    "Cole had helped to create his own problem. In eighteen forty he had worked with Rowland Hill on the Penny Post, the reform that let anyone send a letter across the country for a single penny stamp. Posting things was suddenly cheap and easy, and people did a lot more of it. Cole's idea was to have one picture printed with a ready-made greeting, so that all he had to do was add a name and sign it. He asked his friend John Callcott Horsley, a painter, to design it. Cole's diary for the seventeenth of December records the evening Horsley came round with the design.",
+    "Horsley drew a family party of three generations, raising their glasses to whoever is holding the card. Around them runs a rustic trellis, and on either side are two smaller scenes of charity, with food handed to the hungry and clothes given to the poor. Underneath are words that have barely changed since: A Merry Christmas and a Happy New Year to You. Instead of signing it, Horsley tucked a tiny drawing of himself into the bottom corner, dated Xmasse, eighteen forty three. It was a cheerful, generous picture, and it was all about feasting and giving rather than religion.",
+    "Then it went to be printed. A thousand copies were made by lithography, the method where the image is drawn on stone and, because grease and water won't mix, the ink sticks only where it's wanted. Colour was another matter, and every card was coloured in by hand afterwards. Cole sent his own and sold the spares from his shop for a shilling each, which was a lot of money at the time. By most accounts it was a commercial flop. It was about five years before anyone in Britain tried again, with another commercial card in eighteen forty eight.",
+    "What turned a clever idea into a national habit was colour printing. By the eighteen seventies chromolithography had come of age. Each colour got its own stone, and all of them had to land in exactly the right place on the same sheet. Now cards could be bright and cheap at the same time. Robins, holly, snow scenes and some very odd Victorian jokes poured off the presses, and firms such as Marcus Ward hired artists like Kate Greenaway and Walter Crane. By about eighteen seventy nine, cheap packs, many of them printed in Germany, were being sold through tobacconists, drapers and toy shops. And in eighteen eighty one the Post Office asked the public, for the first time, to post early for Christmas.",
+    "Across the Atlantic, the man who took it furthest was Louis Prang. He was born in Prussian Silesia in eighteen twenty four, and when the revolutions of eighteen forty eight failed, the Prussian authorities banned him and he fled. He reached Boston at about twenty six, and by eighteen sixty eight his lithographic works had forty presses. Prang was a perfectionist about colour. One New England history says some of his prints needed as many as forty stones, and his Christmas cards could carry thirty colours on a single card. He started making Christmas cards in the mid eighteen seventies, and by around eighteen eighty he was selling close to five million a year.",
+    "He even ran public design competitions, with cash prizes and well known judges, and the first one, in eighteen eighty, drew around eight hundred entries, many of them from women artists. But Prang's story has a twist. By about eighteen ninety, cheaper cards from European printers were flooding the American market. He wouldn't lower his standards to compete, so he largely stepped back from Christmas cards and put his energy into art education instead. He died in nineteen oh nine, and people still call him the father of the American Christmas card.",
+    "And what became of Henry Cole's flop? It's a treasure now. A census in the nineteen seventies found only twenty one surviving copies, and single cards have sold at auction for around twenty two thousand pounds. Meanwhile, Britain buys roughly a billion Christmas cards every year. Every one of them goes back to a man with too much post, a friend with a pencil and a printer with a slab of stone. So when the next card lands on your mat, spare a thought for the printer. Merry Christmas."
+   ],
+   "sources": [
+    {
+     "label": "V&A, The first Christmas card",
+     "url": "https://www.vam.ac.uk/articles/the-first-christmas-card"
+    },
+    {
+     "label": "Bodleian Libraries, John Johnson Collection blog",
+     "url": "https://blogs.bodleian.ox.ac.uk/jjcoll/tag/christmas-cards/"
+    },
+    {
+     "label": "World History Encyclopedia, Victorian Christmas Cards",
+     "url": "https://www.worldhistory.org/article/2125/victorian-christmas-cards/"
+    },
+    {
+     "label": "History of Information",
+     "url": "https://historyofinformation.com/detail.php?entryid=3738"
+    },
+    {
+     "label": "New England Historical Society, Louis Prang",
+     "url": "https://newenglandhistoricalsociety.com/louis-prang-invents-american-christmas-card-boston/"
+    },
+    {
+     "label": "The Henry Ford, Louis Prang's Christmas card competitions",
+     "url": "https://www.thehenryford.org/collections/explore/articles/art-education-louis-prang's-christmas-card-competitions"
+    },
+    {
+     "label": "Bates College Museum of Art, Louis Prang",
+     "url": "https://www.bates.edu/museum/exhibitions/louis-prang-biography/"
+    }
+   ]
+  },
+  {
    "date": "2026-12-23",
    "subject": "Changing Futures homeless service in Nottingham",
    "title": "Changing Futures: the navigators who walk through the doors",

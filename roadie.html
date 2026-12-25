@@ -126,7 +126,6 @@ label{display:block;font-weight:600;margin:16px 0 6px}a{color:var(--sun)}
   <div class="top"><button data-to="back">Back</button></div>
   <p class="kick">YOUR ROADIE PLAYLIST</p><h1 style="margin-top:8px">Music</h1><p class="soft" id="mu-n" style="margin-top:8px"></p>
   <div class="box" id="mu-brk"><label for="mu-pick">Music breaks play from</label><select id="mu-pick"></select><p class="small soft" style="margin-top:8px">Pick a group to theme today’s drive, or leave it on the whole playlist.</p></div>
-  <div class="box" id="mu-sync" hidden><p><b>Playlists in Spotify</b></p><p class="small soft" id="sy-n" role="status" style="margin-top:6px"></p><button class="full" id="sy-go" style="margin-top:10px"></button></div>
   <div id="mu-list"></div>
 </section>
 <section class="screen" id="s-saved" hidden>
@@ -240,6 +239,12 @@ const hm=m=>m<60?m+' min':Math.floor(m/60)+(m<120?' hour':' hours')+(m%60?' '+m%
 const depth=()=>mins<45?0:mins<90?1:2;
 const it=(title,sub,parts,links)=>({title,sub,parts:parts.filter(Boolean).map(stop),links});
 
+/* gig guide news: the Notts Gig Guide's own news stories (data/gigs.json news), new ones first, each heard once */
+async function gigNews(){if(!gigs?.news)await loadFeeds().catch(()=>{});const N=(gigs?.news||[]).filter(n=>n?.title&&n?.summary).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);if(!N.length)return[];
+  const heard=new Set(ls.get('gnheard',[])),dayW=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}catch{return''}};
+  let first=true;return N.map(n=>{const fresh=!heard.has(n.id||n.title),P=[];if(fresh&&first){P.push('Now, the latest news from the Notts Gig Guide.');first=false}
+    P.push(String(n.title).replace(/\s*,\s*reviewed$/i,', a review')+'.',...(String(n.summary).match(/[^.!?]+[.!?]+/g)||[n.summary]).map(x=>x.trim()));if(n.source)P.push(`That’s from ${n.source}.`);
+    return{kind:'speech',title:n.title,sub:[n.source,dayW(n.date)].filter(Boolean).join(' · '),parts:P,links:safe(n.url)?[{label:n.source||'Read more',url:n.url}]:[],nid:n.id||n.title,quiet:!fresh}})}
 /* 1. news: Guardian front page, then on this day from Wikipedia */
 async function news(){
   const key=encodeURIComponent(set.gkey||'test'),G='https://content.guardianapis.com/',f='show-fields=trailText&api-key='+key,n=[4,6,8][depth()],out=[];
@@ -437,54 +442,13 @@ async function musicGroups(){const [M,L]=await Promise.all([feed('music','roadie
   const NEW='New on your playlist',G=new Map([...M.groups.map(g=>[g.name,{name:g.name,about:g.about,tracks:[]}]),[NEW,{name:NEW,about:'Added since the last sort. Claude sorts these each week.',tracks:[]}]]);
   for(const t of L){const g=by.get(mkey(t.name,t.artist))||bySong.get(norm(String(t.name).split(' - ')[0].replace(/\[.*?\]/g,' ')))||art.get(norm(t.artist))||NEW;(G.get(g)||G.get(NEW)).tracks.push(t)}
   return muCache={updated:M.updated,total:L.length,groups:[...G.values()].filter(g=>g.tracks.length)}}
-/* ---------- Spotify playlists, one per group. Roadie only ever ADDS songs to them, and only songs Claude has sorted ----------
-   ls 'sync' = {me, on, sig (version of the groups last copied), at, tried, G:{group:{id, made, gone, added:[uris]}}}.
-   A song is offered to a playlist once, so anything Darren takes out of a playlist stays out. */
-const SYNCSKIP=new Set(['Mixed bag']),syName=g=>'Roadie: '+g,syCan=()=>/playlist-modify-private/.test(ls.get('sp',null)?.scope||'');
-const sySig=M=>{let x=5381;for(const c of JSON.stringify(M.tracks)+spPlay().id)x=(x*33^c.charCodeAt(0))>>>0;return M.updated+':'+x};
-let syBusy=false;
-async function syPages(path){const L=[];for(let o=0;o<5000;){const j=await sp(`${path}?limit=50&offset=${o}`),I=j?.items||[];L.push(...I);o+=I.length;if(!j?.next||!I.length)break}return L}
-async function spSync(auto,tell=()=>{}){if(syBusy)return null;syBusy=true;try{
-  const M=await feed('music','roadie-music.json');if(!M?.groups||!M.tracks)throw{msg:'The music groups could not load. Check your signal.'};
-  let S=ls.get('sync',null)||{G:{}};const sig=sySig(M);if(auto&&S.sig===sig)return null;
-  tell('Reading your Roadie playlist…');spList=null;await kv.del('sptr2:'+spPlay().id);
-  const tracks=await spTracks(),me=(await sp('/me'))?.id;if(!me)throw{msg:'Spotify did not say whose account this is. Try again.'};
-  if(S.me&&S.me!==me){if(auto)return null;S={G:{}}}S.me=me;const keep=()=>ls.set('sync',S);
-  const by=new Map(M.tracks.map(t=>[mkey(t.s,t.a),t.g])),want=new Map(M.groups.filter(g=>!SYNCSKIP.has(g.name)).map(g=>[g.name,new Set()]));let unsorted=0;
-  for(const t of tracks){const g=by.get(mkey(t.name,t.artist));if(want.has(g))want.get(g).add(t.uri);else unsorted++}
-  tell('Looking at your Spotify playlists…');const mine=(await syPages('/me/playlists')).filter(p=>p&&p.owner?.id===me),ids=new Set(mine.map(p=>p.id));
-  let made=0,added=0;const names=[];
-  for(const g of M.groups){const W=want.get(g.name);if(!W?.size)continue;let s=S.G[g.name],fresh=false;
-    if(s&&!ids.has(s.id)&&Date.now()-s.made>6e5){if(auto){s.gone=true;keep();continue}s=null}
-    if(!s){const old=mine.find(p=>p.name===syName(g.name));
-      if(old)s={id:old.id,made:0,added:[]};
-      else{tell('Making '+syName(g.name)+'…');const p=await sp('/me/playlists',{method:'POST',body:JSON.stringify({name:syName(g.name),public:false,description:'Made by Roadie from your Roadie playlist. New songs are added after the weekly sort.'})});
-        if(!p?.id)throw{msg:'Spotify did not make the playlist. Try again.'};s={id:p.id,made:Date.now(),added:[]};fresh=true;made++}
-      S.G[g.name]=s;keep()}
-    const done=new Set(s.added);let todo=[...W].filter(u=>!done.has(u));if(!todo.length)continue;
-    if(!fresh){const has=new Set((await syPages(`/playlists/${s.id}/items`)).map(w=>(w?.item||w?.track)?.uri));s.added.push(...todo.filter(u=>has.has(u)));todo=todo.filter(u=>!has.has(u));keep()}
-    for(let i=0;i<todo.length;i+=100){const U=todo.slice(i,i+100);tell('Adding songs to '+syName(g.name)+'…');await sp(`/playlists/${s.id}/items`,{method:'POST',body:JSON.stringify({uris:U})});s.added.push(...U);added+=U.length;keep()}
-    if(todo.length)names.push(g.name)}
-  S.sig=sig;S.at=Date.now();S.on=true;keep();return{made,added,names,unsorted}
-}finally{syBusy=false}}
-const syErr=e=>e?.status===403?'Spotify refused to change your playlists. In Setup, disconnect Spotify and connect it again, then retry.':e?.status===429?'Spotify asked Roadie to slow down. Wait a few minutes and tap again. It will carry on where it stopped.':e?.status===404?'Spotify could not find one of the playlists. Tap again in a minute.':(e?.status?'Spotify did not finish (error '+e.status+'). Tap again to carry on.':e?.msg||'The connection dropped. Tap again to carry on where it stopped.');
-const plur=(n,w)=>n+' '+w+(n===1?'':'s');
-function drawSync(msg){const S=ls.get('sync',null),b=$('sy-go'),n=$('sy-n');$('mu-sync').hidden=false;b.disabled=syBusy;
-  if(!syCan()){b.textContent='Allow Roadie to make playlists';n.textContent='Roadie can make a private Spotify playlist for each group and keep adding new songs. Spotify will ask you to agree first.';b.onclick=spLogin;return}
-  b.textContent=S?.on?'Update my Spotify playlists':'Make my Spotify playlists';
-  n.textContent=msg||(S?.on?`Last updated ${dayMonth(iso(new Date(S.at)))}. New songs are added when you open Roadie after the weekly sort.`:'Makes a private playlist for each group except Mixed bag. After that, new songs are added when you open Roadie after the weekly sort.');
-  b.onclick=async()=>{if(syBusy)return;b.disabled=true;let m;try{const R=await spSync(false,t=>{n.textContent=t});m=R?(R.made||R.added?`Done. ${R.made?plur(R.made,'playlist')+' made, ':''}${plur(R.added,'song')} added.`:'Everything is already up to date.')+(R.unsorted?` ${plur(R.unsorted,'song')} not placed in a group yet.`:''):''}catch(e){m=syErr(e)}drawSync(m)}}
-/* on opening Roadie, and on coming back to it: quietly add newly sorted songs, once the button has been used */
-async function syAuto(){const S=ls.get('sync',null);if(!S?.on||!syCan()||!spOn()||playing||syBusy||document.hidden||Date.now()-(S.tried||0)<18e5)return;ls.set('sync',{...S,tried:Date.now()});
-  try{const R=await spSync(true);if(R?.added)say(plur(R.added,'new song')+' added to your Spotify playlists.')}catch{}if(!$('s-music').hidden&&!$('mu-sync').hidden)drawSync()}
-setTimeout(syAuto,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(syAuto,3000)});
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function spDevice(){const dv=(await sp('/me/player/devices'))?.devices||[];return dv.find(x=>x.type==='Smartphone'&&x.is_active)||dv.find(x=>x.type==='Smartphone')||dv.find(x=>x.is_active)||dv[0]}
-async function drawMusic(){const n=$('mu-n'),list=$('mu-list');$('mu-brk').hidden=true;$('mu-sync').hidden=true;
+async function drawMusic(){const n=$('mu-n'),list=$('mu-list');$('mu-brk').hidden=true;
   if(!spOn()){n.textContent='Connect Spotify in Setup to play your groups.';list.innerHTML='<button class="main" data-to="setup" style="margin-top:12px">Go to Setup</button>';list.querySelector('button').onclick=()=>view('setup');return}
   n.textContent='Loading your playlist…';list.innerHTML='';let M;try{M=await musicGroups()}catch(e){n.textContent=e?.msg||'Spotify did not answer. Try again in a moment.';return}
   n.textContent=`${M.total} songs in ${M.groups.length} groups. Play a group as a mix, or use one for today’s music breaks.`;
-  drawSync();$('mu-brk').hidden=false;$('mu-pick').innerHTML='<option value="">The whole playlist</option>'+M.groups.map(g=>`<option ${set.spGroup===g.name?'selected':''}>${esc(g.name)}</option>`).join('');
+  $('mu-brk').hidden=false;$('mu-pick').innerHTML='<option value="">The whole playlist</option>'+M.groups.map(g=>`<option ${set.spGroup===g.name?'selected':''}>${esc(g.name)}</option>`).join('');
   $('mu-pick').onchange=e=>{set.spGroup=e.target.value;saveSet();say(e.target.value?'Music breaks will play '+e.target.value+'.':'Music breaks will play the whole playlist.')};
   list.innerHTML=M.groups.map((g,i)=>{const A=[...new Set(g.tracks.map(t=>t.artist))];return `<div class="item"><h3>${esc(g.name)}</h3><p class="small soft" style="margin-top:2px">${g.tracks.length} ${g.tracks.length===1?"song":"songs"} · ${esc(g.about||'')}</p><p class="small" style="margin-top:6px;color:#cfccc1">${esc(A.slice(0,5).join(', '))}${A.length>5?' and more':''}</p><div class="row"><button class="play" data-mup="${i}">Play this mix</button><button data-mus="${i}">Show songs</button></div><div class="body" id="mu-s${i}" hidden style="margin-left:0"></div></div>`}).join('');
   list.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mus,el=$('mu-s'+i),g=M.groups[i];if(el.hidden){el.innerHTML=g.tracks.map(t=>`<p class="small" style="margin-top:6px">${esc(t.name)} <span class="soft">· ${esc(t.artists)}</span></p>`).join('');el.hidden=false;b.textContent='Hide songs'}else{el.hidden=true;b.textContent='Show songs'}});
@@ -517,7 +481,7 @@ const drawKeep=()=>{const x=Q?.[qi];$('keep').hidden=!canSave(x);$('keep').textC
 async function savedSec(){const v=await kv.get('saved').catch(()=>null);savedL=Array.isArray(v)?v:savedL;if(!savedL.length)throw{msg:'Nothing saved yet. Tap Save on a story or podcast'};
   return savedL.map(x=>({...x,sub:[x.from,x.sub].filter(Boolean).join(': '),quiet:true}))}
 /* music breaks: Roadie pauses, the Spotify app plays a few songs from Darren's playlist, then Roadie carries on */
-const SPID='2f76338b3711487e9d4f7f68046af6e6',SPR=location.origin+location.pathname,SPSC='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-top-read playlist-modify-private playlist-modify-public';
+const SPID='2f76338b3711487e9d4f7f68046af6e6',SPR=location.origin+location.pathname,SPSC='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-top-read';
 const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const MYPL={id:'6Z5kDDmCO1EtccyoOCrxu2',name:'Your favourite playlist',total:0},spPlay=()=>set.spPlay||MYPL;
 const spOn=()=>!!ls.get('sp',null)?.refresh&&set.spOn!==false;
@@ -526,7 +490,7 @@ async function spLogin(){const v=b64u(crypto.getRandomValues(new Uint8Array(48))
   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:SPID,response_type:'code',redirect_uri:SPR,code_challenge_method:'S256',code_challenge:c,scope:SPSC,state:st})}
 async function spTokens(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:SPID,...body}),signal:AbortSignal.timeout(12000)});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token){const e=new Error('token');e.status=r.status;e.why=j.error;throw e}
-  const o=ls.get('sp',{});ls.set('sp',{...o,access:j.access_token,refresh:j.refresh_token||o.refresh,scope:j.scope||o.scope||'',exp:Date.now()+(j.expires_in||3600)*1000});return j.access_token}
+  const o=ls.get('sp',{});ls.set('sp',{...o,access:j.access_token,refresh:j.refresh_token||o.refresh,exp:Date.now()+(j.expires_in||3600)*1000});return j.access_token}
 async function spToken(){const t=ls.get('sp',null);if(!t?.refresh)return null;if(t.access&&Date.now()<t.exp-60000)return t.access;
   try{return await spTokens({grant_type:'refresh_token',refresh_token:t.refresh})}catch(e){if(e.why==='invalid_grant'){ls.del?.('sp');localStorage.removeItem('roadie.sp')}throw{msg:'Spotify needs connecting again in Setup'}}}
 async function sp(path,opt={}){const t=await spToken();if(!t)throw{msg:'Connect Spotify in Setup'};const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},signal:AbortSignal.timeout(10000)});
@@ -534,7 +498,7 @@ async function sp(path,opt={}){const t=await spToken();if(!t)throw{msg:'Connect 
 /* coming back from the Spotify sign-in */
 const spBack=(async()=>{const q=new URLSearchParams(location.search),c=q.get('code'),st=q.get('state'),er=q.get('error');if(!c&&!er)return;history.replaceState(null,'',location.pathname);
   const v=ls.get('spv',null);ls.set('spv',null);if(er||!v||v.st!==st)return'Spotify was not connected.';
-  try{await spTokens({grant_type:'authorization_code',code:c,redirect_uri:SPR,code_verifier:v.v});const me=await sp('/me').catch(()=>null);ls.set('sp',{...ls.get('sp',{}),name:me?.display_name||''});if(!set.spPlay)try{const p=await sp('/playlists/'+MYPL.id);set.spPlay={id:MYPL.id,name:p.name,total:(p.items||p.tracks)?.total||0};saveSet()}catch{}return'Spotify is connected. Music breaks are on, using '+spPlay().name+'.'+(ls.get('sync',null)?.on?'':' To make a Spotify playlist for each group, open Music.')}catch{return'Spotify did not connect. Try again in Setup.'}})();
+  try{await spTokens({grant_type:'authorization_code',code:c,redirect_uri:SPR,code_verifier:v.v});const me=await sp('/me').catch(()=>null);ls.set('sp',{...ls.get('sp',{}),name:me?.display_name||''});if(!set.spPlay)try{const p=await sp('/playlists/'+MYPL.id);set.spPlay={id:MYPL.id,name:p.name,total:(p.items||p.tracks)?.total||0};saveSet()}catch{}return'Spotify is connected. Music breaks are on, using '+spPlay().name+'.'}catch{return'Spotify did not connect. Try again in Setup.'}})();
 const NOBREAK=new Set(['music','saved']),spEvery=()=>+set.spEvery||2,spSongs=()=>+set.spSongs||2;
 /* a music break after every section, or every other one, but not before the music links or saved items */
 /* ================= the radio show: a host who links the sections, keeps time and signs off ================= */
@@ -548,10 +512,10 @@ const STING=(()=>{try{const r=22050,n=Math.floor(r*1.3),b=new ArrayBuffer(44+n*2
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   const N=[[659.25,0],[783.99,.15],[1046.5,.3]];for(let i=0;i<n;i++){const t=i/r;let x=0;for(const[f,st]of N)if(t>=st){const d=t-st,a=d<.01?d/.01:1;x+=a*(Math.sin(2*Math.PI*f*d)*Math.exp(-d*4)+.3*Math.sin(4*Math.PI*f*d)*Math.exp(-d*7))}v.setInt16(44+i*2,Math.max(-1,Math.min(1,x*.2))*32767,true)}
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}catch{return''}})();
-const RSDONE={news:'That’s the news.',weather:'That’s the weather.',gigs:'That’s what’s on in Nottingham.',work:'That’s your work for today.',visit:'That’s your company briefing.',way:'That’s the road ahead.',place:'',subject:'',podcasts:'',stories:'',joke:''};
+const RSDONE={news:'That’s the news.',weather:'That’s the weather.',gigs:'That’s what’s on in Nottingham.',gnews:'That’s the news from the gig guide.',work:'That’s your work for today.',visit:'That’s your company briefing.',way:'That’s the road ahead.',place:'',subject:'',podcasts:'',stories:'',joke:''};
 const secName=id=>secById(id)?.name?.()||'';
 function openingText(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',day=new Date().toLocaleDateString('en-GB',{weekday:'long'});
-  const LB={news:'the news',weather:'the weather',joke:'a joke',gigs:'what’s on in Nottingham',work:'your work',visit:'your company briefing',way:'a few sights on the way',place:trip?'a bit about '+trip.name:'',subject:'today’s subject',podcasts:'a podcast',stories:'some stories'},names=[...new Set(Q.map(x=>x.sec))].map(id=>LB[id]).filter(Boolean).slice(0,6);
+  const LB={news:'the news',weather:'the weather',joke:'a joke',gigs:'what’s on in Nottingham',gnews:'news from the gig guide',work:'your work',visit:'your company briefing',way:'a few sights on the way',place:trip?'a bit about '+trip.name:'',subject:'today’s subject',podcasts:'a podcast',stories:'some stories'},names=[...new Set(Q.map(x=>x.sec))].map(id=>LB[id]).filter(Boolean).slice(0,6);
   const P=[`${g} Darren. It’s ${nowTime()} on ${day}, and this is Roadie${evening()?', your evening show':''}.${trip?` Nottingham to ${trip.name}, about ${minsW(mins)}.`:''}`];
   if(names.length>1)P.push(`Coming up: ${listW(names)}${spOn()?', with music along the way':''}.`);
   for(const{a,g:x}of rsAlertV.slice(0,2))P.push(`Good news from the gig guide: ${a}, who’s on your playlist, ${x.artist===a?'plays':'supports '+x.artist+' at'} ${x.venue} ${onDay(x.date)}.`);
@@ -564,7 +528,7 @@ function linkText(it){const P=[];const el=(Date.now()-show.t0)/6e4,left=mins-el;
   if(it.toBreak)P.push(anyOf(['Time for some music.','Here’s some music.','Let’s have a song.']));
   else if(it.next){const N=secName(it.next.sec),T=it.next.title;P.push(`${it.afterBreak?'Now':'Next'}: ${N}${T&&T!==N&&T.length<70&&['gigs','subject','podcasts','stories','visit'].includes(it.next.sec)?', starting with '+T:''}.`)}
   return P}
-function rsPlayed(it){if(['news','joke','work','visit'].includes(it.sec)){const p=ls.get('played',{});p[it.sec]=iso(new Date());ls.set('played',p)}}
+function rsPlayed(it){if(it?.nid&&it.sec==='gnews'){const h=ls.get('gnheard',[]);if(!h.includes(it.nid)){h.push(it.nid);ls.set('gnheard',h.slice(-200))}}if(['news','joke','work','visit'].includes(it.sec)){const p=ls.get('played',{});p[it.sec]=iso(new Date());ls.set('played',p)}}
 const skipToday=id=>evening()&&RS().home&&['news','joke','work','visit'].includes(id)&&ls.get('played',{})[id]===iso(new Date());
 /* the artists Darren likes: his playlist and his Spotify top artists, kept for three days */
 async function rsTaste(){const c=ls.get('taste',null);if(c&&Date.now()-c.at<3*864e5)return c.names;if(!spOn())return c?.names||[];const S=new Set();
@@ -691,9 +655,9 @@ async function special(){const x=await extras()||{start:iso(new Date()),subjects
   const mine=own(me.name),k=turn%(mine.length+6);let a;if(k<mine.length)a=card(mine[k],true);else try{a=await wikiPiece(me,k-mine.length)}catch{if(!mine.length)throw 0;a=card(mine[k%mine.length],true)}
   return[a,...I.filter(i=>i!==me).map(i=>{const o=own(i.name);return o.length?Object.assign(card(o[turn%o.length]),{quiet:true}):null}).filter(Boolean)]}
 
-const SECS=[{id:'news',name:()=>'Today’s news',run:news},{id:'weather',name:()=>'Weather',run:weather},{id:'joke',name:()=>'Joke of the day',run:joke},{id:'gigs',name:()=>'Nottingham gigs',run:gigNight},{id:'work',name:()=>'My work'},{id:'visit',name:()=>'Company briefing',run:visit},{id:'way',name:()=>'On the way',run:onTheWay},{id:'place',name:()=>trip?'About '+trip.name:'The place',run:place},{id:'subject',name:()=>'Today’s subject',run:subject},{id:'podcasts',name:()=>'Podcasts',run:podcasts},{id:'stories',name:()=>'Stories',run:tales},{id:'saved',name:()=>'Saved',run:savedSec},{id:'music',name:()=>'Music from the gigs',run:music}];
+const SECS=[{id:'news',name:()=>'Today’s news',run:news},{id:'weather',name:()=>'Weather',run:weather},{id:'joke',name:()=>'Joke of the day',run:joke},{id:'gigs',name:()=>'Nottingham gigs',run:gigNight},{id:'gnews',name:()=>'Gig guide news',run:gigNews},{id:'work',name:()=>'My work'},{id:'visit',name:()=>'Company briefing',run:visit},{id:'way',name:()=>'On the way',run:onTheWay},{id:'place',name:()=>trip?'About '+trip.name:'The place',run:place},{id:'subject',name:()=>'Today’s subject',run:subject},{id:'podcasts',name:()=>'Podcasts',run:podcasts},{id:'stories',name:()=>'Stories',run:tales},{id:'saved',name:()=>'Saved',run:savedSec},{id:'music',name:()=>'Music from the gigs',run:music}];
 const secById=i=>SECS.find(s=>s.id===i),ordered=()=>{const o=set.order.filter(secById);SECS.forEach((s,i)=>{if(!o.includes(s.id)){const p=i?o.indexOf(SECS[i-1].id):-1;o.splice(p+1,0,s.id)}});return o.map(secById)};
-const isOn=i=>!set.off.includes(i),FAIL={saved:'Nothing saved yet',visit:'No briefing for today',podcasts:'Podcasts could not load',joke:'The joke could not load',subject:'Nothing found. Add an interest in Setup',news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',way:'No places found along the way',place:'Nothing found about this place',stories:'Stories could not load',music:'No artists with music links found'};
+const isOn=i=>!set.off.includes(i),FAIL={saved:'Nothing saved yet',visit:'No briefing for today',podcasts:'Podcasts could not load',joke:'The joke could not load',subject:'Nothing found. Add an interest in Setup',news:'News could not load',weather:'Weather could not load',gigs:'The gig guide could not load',gnews:'No gig guide news this week',way:'No places found along the way',place:'Nothing found about this place',stories:'Stories could not load',music:'No artists with music links found'};
 let run=0,openSec='';
 async function fill(id){const s=secById(id),g=run;data[id]=null;drawProg();let r;try{const items=await s.run();r=items?.length?{items}:{error:FAIL[id]}}catch(e){r={error:e?.msg||FAIL[id]}}if(g!==run)return;data[id]=r;for(const x of r.items||[]){x.sec=id;if(!x.show)x.kind||='speech'}drawProg()}
 function build(){run++;openSec='';rsAlerts();for(const s of SECS)if(s.run)fill(s.id);if(customers)makeWork();view('prog')}

@@ -1,6 +1,234 @@
 {
  "subjects": [
   {
+   "date": "2026-12-31",
+   "subject": "Ear wax blocking your ears",
+   "title": "The Jammed Conveyor Belt in Your Ear",
+   "paras": [
+    "Picture it, Darren. You come out of the shower, tilt your head to shake out the water, and suddenly one side of the world goes quiet. The radio sounds as if it is playing in the next room. Your own voice booms inside your head. For a great many people, that something is the most ordinary stuff in the body. Ear wax. And the story of how it gets stuck, and how you get it unstuck, has taken a surprising turn in the N H S over the last few years.",
+    "First, the good news. Ear wax is not dirt. It is a normal, oily substance your ears make on purpose, to clean themselves and to protect the delicate canal from dust and germs. Better still, your ears run their own conveyor belt. The skin lining the ear canal slowly creeps outwards, and every time you chew or talk, the movement of your jaw helps nudge the old wax towards the entrance, where it flakes away or simply washes off. The trouble starts when the conveyor belt jams.",
+    "So why does it jam? Some people simply have narrow or twisty ear canals, or a lot of hair in them. Skin conditions and an inflamed canal, often called swimmer's ear, can add to it. People who wear hearing aids, or who spend hours with earbuds pushed in, are more likely to get packed wax, because something keeps blocking the exit. The University of Manchester audiology professor Kevin Munro has pointed out that more than two million people in the U K need wax removed every year, so you are in very large company.",
+    "Your hearing goes muffled, usually in one ear. The ear feels full or blocked, and it may ache or itch. Some people get ringing or buzzing, which is tinnitus, and some even feel dizzy or a little sick. Then comes the great temptation, the cotton bud. Please resist it. The N H S and the hearing charity R N I D are clear. Never put anything in your ear, not a cotton bud, not a hair grip, not a twisted corner of tissue. You tend to ram the wax further in, and you can scratch the canal or even damage the eardrum.",
+    "And those ear candles you sometimes see sold in health shops? The N H S says there is no evidence that ear candles or ear vacuums remove wax at all, and R N I D warns that candles can cause serious injury. The gentle approach is duller and works better. Lie on your side with the blocked ear facing up, put two or three drops of olive oil in, or almond oil if you are not allergic to almonds, and stay put for five to ten minutes. Do that three or four times a day for three to five days. The wax softens, and over about a fortnight it tends to work its own way out. A pharmacist can also suggest drops that help dissolve it.",
+    "There is one important exception. If you have, or might have, a hole in your eardrum, do not use drops, and the same goes if you have an ear infection or have recently had ear surgery. If you have been at it for five days and nothing has changed, or the ear is so badly blocked you cannot hear anything at all, it is time to talk to your G P surgery. Here is where the story has changed. G P surgeries once cleared ears as a matter of course. Today, not all of them remove ear wax, and many people are told it is no longer done there.",
+    "Instead, the job has largely moved to specialist clinics, using a method called microsuction, where a clinician looks into the ear and lifts the wax out with a tiny suction tube. Some places flush it out with water instead, and both are usually painless. The catch is where you live. R N I D estimates that around eight point one million people in England have no N H S wax removal support at all, and private appointments can cost up to a hundred pounds. Health guidance from N I C E says the service should be provided in the community. Locally, the Nottingham and Nottinghamshire health board has commissioned a community microsuction service for Mid Nottinghamshire, running until March twenty twenty seven, so ask your surgery what is on offer.",
+    "Finally, the moments not to wait. If you suddenly lose hearing in one or both ears, if your hearing has been getting worse over days or weeks, or if muffled hearing comes with earache or something leaking from the ear, ask for an urgent G P appointment or call one one one. R N I D adds that if you cannot reach either, sudden hearing loss is worth a trip to A and E. Usually, though, the cure for that underwater feeling is wonderfully humble. A little warm oil, a bit of patience, and keeping the cotton buds firmly in the bathroom cabinet."
+   ],
+   "sources": [
+    {
+     "label": "NHS: Earwax build-up",
+     "url": "https://www.nhs.uk/conditions/earwax-build-up/"
+    },
+    {
+     "label": "NHS: Hearing loss",
+     "url": "https://www.nhs.uk/conditions/hearing-loss/"
+    },
+    {
+     "label": "RNID: Ear wax build-up",
+     "url": "https://rnid.org.uk/information-and-support/hearing-loss/ear-conditions/ear-wax-build-up/"
+    },
+    {
+     "label": "RNID: Millions without ear wax services",
+     "url": "https://rnid.org.uk/2025/03/millions-without-ear-wax-services-leading-to-risky-self-management/"
+    },
+    {
+     "label": "University of Manchester: Earwax removal no longer available at GP surgeries",
+     "url": "https://www.manchester.ac.uk/discover/news/earwax-removal-no-longer-available-at-gp-surgeries--leaving-many-struggling-to-hear/"
+    },
+    {
+     "label": "Find a Tender: Community Microsuction Service (Mid Nottinghamshire)",
+     "url": "https://www.find-tender.service.gov.uk/Notice/021601-2025"
+    }
+   ],
+   "podcast": {
+    "show": "This Podcast Will Kill You",
+    "t": "Ep 215 The Hidden Depths of Earwax",
+    "s": 3243,
+    "u": "https://podtrac.com/pts/redirect.mp3/traffic.omny.fm/d/clips/e73c998e-6e60-432f-8610-ae210140c5b1/e0709a39-232b-4483-8e4f-b24c0111ae2c/6b809e96-e265-4b33-96ff-b45000f6758e/audio.mp3?utm_source=Podcast&in_playlist=64b4c224-562e-4b2f-9f31-b24c0111ae53"
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "subject": "Heart rate measurement in sport",
+   "title": "Listening to Your Heart",
+   "paras": [
+    "Picture a cross-country ski track in Finland in nineteen seventy five. It was there, so the story goes, that the idea first came up for a heart rate monitor an athlete could wear while actually training, with no wires trailing back to a laboratory. The engineer who ran with that idea was Seppo Säynäjäkangas, and two years later he founded a company in the small town of Kempele. He called it Polar, and in time it would change the way the whole world trains.",
+    "Polar filed its first wireless heart rate patent in nineteen eighty, and in nineteen eighty two it launched the Sport Tester P E two thousand, which the company calls the world's first wireless heart rate monitor. One of the first to put it to work wasn't a skier at all but a Finnish orienteer, Kari Sallinen, with his coach Jukka Kalliokoski. The coach put the leap Sallinen made in nineteen eighty three down to the training the monitor allowed, and Sallinen went on to win gold at the World Orienteering Championships. For the first time an athlete could know, rather than guess, whether he was overdoing it or still had more to give.",
+    "Why does that number matter? Your heart rate is a live reading of how hard your body is working. The British Heart Foundation gives the classic rule of thumb: take your age away from two hundred and twenty, and you have a rough maximum heart rate. For a sixty year old, that's a hundred and sixty beats a minute. Moderate exercise, says the B H F, means working at fifty to seventy per cent of that maximum, which for the same person is roughly eighty to a hundred and twelve beats a minute. Many training plans build a ladder of zones on that foundation, from easy chatting pace right up to flat out.",
+    "But here the experts don't quite agree. Researchers at the Norwegian University of Science and Technology measured three thousand three hundred and twenty healthy adults aged nineteen to eighty nine. They found the old formula going astray as early as your thirties, and underestimating older people's maximum by as much as forty beats a minute. Their alternative is two hundred and eleven, minus nought point six four times your age. Even so, they call it only a rough estimate, because maximum heart rate varies a lot between people of the same age, and your genes matter more than your fitness. The only sure way to find yours is a proper all-out test.",
+    "Heart rate also tells you something that pace or power can't. A stopwatch says how fast you went; your heart says what it cost you. A review in the journal Frontiers in Physiology in twenty fourteen argued that short resting recordings, taken almost every day and capturing the tiny changes from one beat to the next, known as heart rate variability, are among the most useful ways to keep an eye on fatigue and fitness. It also warned that no single number tells the whole story, and that any change should be judged against your own normal, not somebody else's.",
+    "Then there's the gadget on your wrist. A study published in twenty seventeen had fifty adults exercise on a treadmill, a bike and a cross trainer, comparing optical wrist and arm monitors with an electrode chest strap. On the treadmill most did well, but accuracy dropped on the bike and the cross trainer, and when people pumped the cross trainer's arm levers, none of them came close enough to the strap. The researchers' advice was simple: when accuracy really matters, use a chest monitor.",
+    "That's worth knowing in a dragon boat, where your arms and wrists never stop. It matters for another reason too. A study of elite dragon boat paddlers found that even a two hundred metre race, over in around fifty seconds, drew about half its energy from the aerobic system, rising to about two thirds over five hundred metres. In other words, even the sprint is partly an endurance event, which is exactly the kind of fitness heart rate training is good at building, whether you're in the stroke seat setting the rhythm or further back following it.",
+    "One last thing: a monitor is a coach, not a doctor. The B H F says a normal resting heart rate is usually between sixty and a hundred beats a minute, though it can be higher or lower. The N H S says palpitations are often harmless and can follow hard exercise, stress, lack of sleep or caffeine. See your G P if they keep coming back, happen more often, last more than a few minutes, or you have a heart condition or a family history of one. Call nine nine nine or go to A and E if they don't go away, or come with chest pain, breathlessness or feeling faint. Half a century on from that Finnish ski track, the best use of all that data is simply listening to your heart."
+   ],
+   "sources": [
+    {
+     "label": "Polar",
+     "url": "https://www.polar.com/uk-en/guide/how-heart-rate-monitors-changed-endurance-sports"
+    },
+    {
+     "label": "Wikipedia: Polar Electro",
+     "url": "https://en.wikipedia.org/wiki/Polar_Electro"
+    },
+    {
+     "label": "British Heart Foundation",
+     "url": "https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/ask-the-experts/heart-rate-exercise"
+    },
+    {
+     "label": "NTNU CERG",
+     "url": "https://www.ntnu.edu/cerg/hrmax-info"
+    },
+    {
+     "label": "Frontiers in Physiology via PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/24578692/"
+    },
+    {
+     "label": "Medicine and Science in Sports and Exercise via PubMed",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28709155/"
+    },
+    {
+     "label": "Journal of Strength and Conditioning Research via QxMD",
+     "url": "https://read.qxmd.com/read/23254488/physiological-and-physical-characteristics-of-elite-dragon-boat-paddlers"
+    },
+    {
+     "label": "NHS",
+     "url": "https://www.nhs.uk/conditions/heart-palpitations/"
+    }
+   ],
+   "podcast": {
+    "show": "The Running Channel Podcast",
+    "t": "179: Everything Runners Get Wrong About Heart Rate",
+    "s": 2343,
+    "u": "https://episodes.captivate.fm/episode/30098a3c-1b91-473b-8dd1-cf727862f17c.mp3"
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "subject": "Stroke seat in a dragon boat",
+   "title": "The Two Who Set the Beat",
+   "paras": [
+    "Picture twenty paddlers sitting on the start line, blades raised, every one of them waiting for the same split second. When the horn goes, eighteen of those people are not really listening to the horn at all. They are watching two others. Those two sit right at the front, in row one, and for the next minute or so the whole boat lives and dies by their rhythm. Coaches call them the strokes, the pacers, or simply the front pair, and today's story is about that seat, the one you can't hide in.",
+    "The job sounds simple. Every club guide we looked at agrees that the front pair set the pace for the rest of the crew to follow. A Vermont festival guide calls them the steadiest people in the boat, the ones who do not rush. A Canadian club glossary adds that strokes need to be very fit, with a great sense of timing and a feel for the boat as it moves through the water. Another notes they are often shorter, lighter and experienced, able to sense when the crew is struggling, and adjust.",
+    "So who follows whom? Here the coaching sources part company. A beginner guide from Brighton Dragon Boat Club tells paddlers in rows two to ten to keep a consistent rate with the paddler in front, and to keep their eyes on row one. A Californian club, Oyster Point Dragons, puts it differently: each paddler should match the person diagonally in front of them, which is why your blade lines up with the stroke on the far side. Both agree on one thing. The front pair have nobody to copy but each other, so they must lock together first, and many crews name one of them as the lead stroke. The first three rows are sometimes called the timing box, with rows two and three carrying the beat back from row one.",
+    "Then there's the drummer, perched up at the bow, and this is where it gets interesting. One glossary describes the drummer as the person who sets the crew's timing. Oyster Point says the opposite, that the drummer must match the drumming to the leading pair, rather than the other way around. The Brighton guide has the pacers changing rate on the coach's call. In practice it is a partnership, and every club settles it its own way. What nobody disputes is that the steerer at the back holds the helm and the final word. The paddlers do not decide direction, and the steerer can overrule any call if the crew's safety is at stake.",
+    "Now think about the race itself. At the start, the strokes have to shift a heavy, standing boat. One club's race plan opens with five long, deep, strong strokes to drive it off the line, then a burst of quicker ones. Another describes a series called six and sixteen, six hard strokes followed by sixteen faster ones. Then comes the moment front seats are judged on, the transition. The call might be lengthen, or reach it out, and it means bringing the rate down from that frantic start to a pace the crew can hold. Rates can run anywhere from about forty to over eighty strokes a minute, and the strokes have to carry the whole boat down that ladder without anyone losing the catch.",
+    "There's a reason the front pair often feel the boat differently, too. The Vermont guide points out that the water moves more slowly past the front of the hull, so pacers sitting higher up tend to use a longer stroke, while the paddlers at the back take a shorter stroke with a quick recovery because the water is rushing past them. On a two hundred metre sprint, Oyster Point says, crews may hold the high rate almost all the way. Over longer races the settle matters far more, along with a power ten in the middle and, near the line, the call for more power and rate to finish.",
+    "Closer to home, those very distances have been raced at Holme Pierrepont. The National Water Sports Centre hosted the tenth European Dragon Boat Championships in twenty twelve, with crews racing two hundred metres, five hundred metres and two kilometres. The B D A, Britain's national dragon boat body, lists a Midlands National Regatta at the National Watersport Centre in Nottingham, with twenty seat crews racing the same three distances. Plenty of strokes have learned their trade on that long straight stretch of water.",
+    "And here's the twist to finish on. When a steerer calls back it up and the crew paddles backwards, the Vermont guide says the people at the back of the boat become your strokes, so you turn and follow them. It is a neat reminder that the seat is not really about a place in the boat at all. It is about being the person everyone else can trust to keep time, calm and steady, when it matters most. Whatever bench you sit on next season, somebody is watching you, too."
+   ],
+   "sources": [
+    {
+     "label": "Oyster Point Dragons, Commands and Techniques",
+     "url": "https://oysterpointdragons.org/commands-techniques/"
+    },
+    {
+     "label": "Brighton Dragon Boat Club, Beginner Paddling Guide",
+     "url": "https://brightondragonboatclub.wildapricot.org/resources/Documents/BDBC%20Beginner%20Paddling%20Guide%20Mar%202024.pdf"
+    },
+    {
+     "label": "Dragonheart Vermont, Paddling 101",
+     "url": "https://dragonheartvermont.org/wp-content/uploads/2024/07/Paddling-101.pdf"
+    },
+    {
+     "label": "IBCPC, Positions on the Boat",
+     "url": "https://www.ibcpc.com/positions-on-the-boat/"
+    },
+    {
+     "label": "IBCPC, Glossary of Dragon Boat Terms",
+     "url": "https://www.ibcpc.com/site_files/40682/upload_files/glossary.pdf?dl=1"
+    },
+    {
+     "label": "ClubSake, Crew Roles in a Dragon Boat",
+     "url": "https://www.clubsake.com/dragon-boat-crew-roles"
+    },
+    {
+     "label": "University of Exeter, European Dragon Boat Championships in Nottingham",
+     "url": "https://news-archive.exeter.ac.uk/sport/2012/title_228258_en.html"
+    },
+    {
+     "label": "The BDA (dragonboat.org.uk), Midlands National Regatta",
+     "url": "https://www.dragonboat.org.uk/latest-news/midlands-national-regatta"
+    }
+   ],
+   "podcast": {
+    "show": "Paddles Ready",
+    "t": "EP22: Team USA’s Tek Li",
+    "s": 4667,
+    "u": "https://media.transistor.fm/ac0ee4de/3e69c52b.mp3"
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "subject": "Nottingham on New Year's Eve",
+   "title": "Counting Down in the Lace City",
+   "paras": [
+    "There is a moment on the last night of the year when Nottingham seems to hold its breath. The shops have shut, the pavements fill with good coats and a little glitter, and somewhere between Hockley and the Lace Market a few thousand people get ready to count backwards from ten. Tonight is Thursday the thirty first of December, the final night of twenty twenty six, and whether you are heading into town or just passing through it, here is how the old city plans to say goodbye.",
+    "Start where Nottingham has always gathered, in the Old Market Square. For centuries this was the home of Goose Fair, until the fair moved out in nineteen twenty eight so the square could be rebuilt, and the two stone lions on the Council House steps have watched over every party since. Today is the very last day of this year's Winter Wonderland. The ice rink and the Sky Skate path, the trail that carries skaters up above the square, are open until eight o'clock, with the final skating session at a quarter to seven. The big observation wheel keeps turning until eight as well, so there is time for one last look across the rooftops.",
+    "What you won't find in the square tonight is a public countdown. On the eve of twenty twenty, the city threw a free street party there, with a D J and fireworks fired from the Council House to welcome the new decade. This year no public display has been announced for the city centre, and once the Winter Wonderland closes at eight, the square will fall quiet. The fireworks tonight belong to private parties out of town, like the ball at Colwick Hall, where guests will see in twenty twenty seven under a display of their own.",
+    "In the city itself, the music takes over. Rock City is throwing its New Year's Eve Countdown from nine o'clock until four in the morning, with club anthems in the main hall, guilty pleasures in another room and a silent disco in a third, all building to a huge midnight countdown. It is over eighteens only, with no tickets sold on the door. A few streets away, the Blueprint team is taking over Rescue Rooms and Stealth for a party called Zooprint, also running from nine until four. Between the two clubs there are five stages, taking in dance anthems, nonstop hip hop, an indie time machine, a disco den, and a secret karaoke club where you can sing whatever you dare.",
+    "If you like your guitars loud, Billy Bootleggers is open until four, with The Sundown Boys playing and D J Dom Gourlay on the decks, and it is also hosting a night called Black Parade versus Chop Suey, which tells you exactly what the playlist will sound like. For something gentler, the Malt Cross is holding a singalong in its Victorian music hall from seven o'clock until one, with a band called Crazy Little Sing Called Pub and plenty of room to dance. And early in the evening, Sinfonia Viva plays its New Year's Eve Gala at the Royal Concert Hall, a smart way to start the night.",
+    "Not everyone wants to stay up until four, and there is plenty for families too. The Nottingham Panthers face the Coventry Blaze on the ice at four o'clock this afternoon, which makes for a loud and happy end to the year. Panto season is still in full swing, with Jack and the Beanstalk at the Theatre Royal until the third of January, starring Rob Rinder, Samantha Womack, and Mary Mac as the dame, while Aladdin runs at the Nottingham Playhouse until the sixteenth. Out at Wollaton, the Winter Light Trail glows on until the second of January.",
+    "Getting home needs a little thought tonight. N C T buses finish early, with the last ones leaving the city centre by around eight o'clock, and there are no N C T buses at all on New Year's Day. The trams carry on past midnight. The last tram from the Old Market Square to Clifton South leaves at twenty one minutes past twelve, to Toton Lane at twenty eight minutes past, and to Hucknall at twenty one minutes to one. Trent Barton is running some late buses too, including the indigo every half hour until about a quarter to four and the red arrow to Derby once an hour between one and four. Trains finish earlier than usual, so rail travellers should leave in good time.",
+    "So decide how you are getting home before you head out, and stick with your friends. Book a licensed taxi rather than jumping into a stranger's car, drink some water between the toasts, and look out for anyone who has overdone it. Plans can change on a night like this, so leave yourself a little slack. Then, when the clock reaches twelve, the lions on the Council House steps will still be there in the dark, as they have been for generations, quietly seeing Nottingham into twenty twenty seven. Happy New Year."
+   ],
+   "sources": [
+    {
+     "label": "Fatsoma: Rock City New Years Eve Countdown 2026",
+     "url": "https://www.fatsoma.com/e/xojp3gkq/rock-city-presents-the-new-years-eve-countdown-2026-31-12-26"
+    },
+    {
+     "label": "Fixr: Zooprint New Year's Eve 2026, Rescue Rooms and Stealth",
+     "url": "https://fixr.co/event/blueprint-new-years-eve-2026-five-stages-two-clubs-tickets-456074623"
+    },
+    {
+     "label": "Skiddle: The best New Year's Eve events in Nottingham 2026",
+     "url": "https://www.skiddle.com/news/all/The-best-New-Years-Eve-events-in-Nottingham-2026/62209/"
+    },
+    {
+     "label": "Visit Nottinghamshire: New Year's Eve",
+     "url": "https://www.visit-nottinghamshire.co.uk/whats-on/new-years-eve"
+    },
+    {
+     "label": "Visit Nottinghamshire: Winter Wonderland",
+     "url": "https://www.visit-nottinghamshire.co.uk/whats-on/winter-wonderland-christmas-in-nottingham-p480781"
+    },
+    {
+     "label": "West Bridgford Wire: Nottingham Winter Wonderland 2026",
+     "url": "https://westbridgfordwire.com/nottingham-winter-wonderland-2026-opens-tomorrow-opening-times-prices-attractions-and-everything-you-need-to-know/"
+    },
+    {
+     "label": "West Bridgford Wire: New Year's Eve public transport in Nottingham",
+     "url": "https://westbridgfordwire.com/new-years-eve-public-transport-in-nottingham-last-buses-trams-and-trains/"
+    },
+    {
+     "label": "Nottingham City Transport: Christmas and New Year services",
+     "url": "https://www.nctx.co.uk/christmas"
+    },
+    {
+     "label": "The Notts Edit: New Year's Eve in Nottingham 2026",
+     "url": "https://www.thenottsedit.com/p/new-years-eve-nottingham-events-2026"
+    },
+    {
+     "label": "LeftLion: Jack and the Beanstalk review",
+     "url": "https://leftlion.co.uk/features/2026/11/theatre-review-jack-and-the-beanstalk-pantomime-at-the-theatre-royal/"
+    },
+    {
+     "label": "Marketing Nottingham: New Year's Eve 2019",
+     "url": "https://marketingnottingham.uk/a-sparkling-new-years-eve-in-nottingham-and-nottinghamshire/"
+    },
+    {
+     "label": "Wikipedia: Old Market Square, Nottingham",
+     "url": "https://en.wikipedia.org/wiki/Old_Market_Square,_Nottingham"
+    }
+   ],
+   "podcast": {
+    "show": "LeftLion Podcasts (Nottingham)",
+    "t": "Night Creatures Podcast #9: Chloe Leak on the Nottingham scene, the challenges of working in the industry as a woman and promoting independent nights",
+    "s": 2800,
+    "u": "https://leftlion.co.uk/media/hyzbo0tl/night-creatures-episode-9-chloe-leak.mp3"
+   }
+  },
+  {
    "date": "2026-12-28",
    "subject": "Goose Fair's 700 years",
    "title": "Geese, cheese and a pair of silver bells",
